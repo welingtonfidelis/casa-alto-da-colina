@@ -267,6 +267,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
     <button class="btn" id="b-furn" data-layer="furn" aria-label="Móveis" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M4 15h16M6 18v2M18 18v2M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/></svg><span>Móveis</span></button>
     <div class="glabel sep">Adicionais em estudo</div>
     <button class="btn" id="b-pergolado" data-layer="pergolado" aria-label="Pergolado da suíte" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9M19 21V9M3 9h18M6 5.5V9M10 5.5V9M14 5.5V9M18 5.5V9"/></svg><span>Pergolado</span></button>
+    <button class="btn" id="b-patio" data-layer="patio" aria-label="Pátio aberto entre a cozinha e a suíte" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M12 14a4.5 4.5 0 1 0 0-9a4.5 4.5 0 1 0 0 9M9.5 17.5 12 16l2.5 1.5M3 21h18"/></svg><span>Pátio</span></button>
     <button class="btn" id="b-gourmet" data-layer="gourmet" aria-label="Espaço gourmet com banheiro" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-8h14v8M3 13h18M8 13l2-5h4l2 5M11 8V3h2v5M9 17h6"/></svg><span>Gourmet</span></button>
     <button class="btn" id="b-canil" data-layer="canil" aria-label="Canil com portão para fora" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V11l8-6 8 6v10M9 21v-4a3 3 0 0 1 6 0v4"/></svg><span>Canil</span></button>
     <div class="glabel sep">Lote real</div>
@@ -794,7 +795,7 @@ telaGate(BG.door[0],BG.door[1],lot); telaGate(BG.canil[0],BG.canil[1],backGate);
 const green=document.createElement('div'); green.className='lbl street'; green.textContent='Área verde';
 const gl=new THREE.CSS2DObject(green); gl.position.set(0,0,zB-4); site.add(gl);
 
-/* ---------- Adicionais em estudo: pergolado da suíte, espaço gourmet e canil (fora da planta, medidas em m) ---------- */
+/* ---------- Adicionais em estudo: pergolado da suíte, pátio, espaço gourmet e canil (fora da planta, medidas em m) ---------- */
 // cada módulo tem piso clicável, móveis (somem com "Móveis"), peças altas refeitas no corte da planta e cobertura só no modo Casa
 const EXTRAS={};
 function extra(key,deps){ // cria o módulo (aparece com todas as camadas de deps ligadas) e passa a receber os móveis nele
@@ -999,6 +1000,114 @@ function dog(x,z,s,rot,col){ // cão estilizado com a cabeça para +x; s = altur
   dog(2.45,z0+0.95,0.6,Math.PI/2,0xc08a4f); dog(1.95,z0+1.9,0.62,-Math.PI/2+0.35,0x2b2a28);
   dog(2.75,z0+3.5,0.56,Math.PI*1.1,0xe2d8c6); dog(3.2,z0+2.95,0.28,Math.PI,0xa8774a);
 }
+
+/* pátio aberto para o quintal no vão entre a cozinha, a ala da suíte e o muro da divisa (o mesmo vão do pergolado: ligar um desliga o outro).
+   Junto à cozinha, estar de pedra São Tomé com mesa redonda (sombra quase o ano todo); deck da suíte atrás de um canteiro alto que a esconde da cozinha;
+   no fundo, junto ao muro, o canto de mais sol, jardim de forração com jabuticabeira e banco; caminho de pisantes no eixo do caminho do gourmet,
+   que segue pelo quintal; muro da divisa a 3 m com trepadeira no trecho do pátio */
+{
+  const m=extra('patio'), x0=xL, x1=X(583), z0=Z(58), z1=Z(1093), zE=-5.1, pX0=-3.4, pX1=-2.3; // zE: fim do estar; pX0–pX1: faixa do caminho
+  const tiled=(tex,span,w,d)=>{const t=tex.clone(); t.needsUpdate=true; t.repeat.set(w/span,d/span); return new THREE.MeshStandardMaterial({map:t,roughness:.9});};
+  const SAO_TOME=canvasTex(256,256,(g,w,h)=>{ // pedra São Tomé em peças retangulares de tamanhos variados
+    g.fillStyle='#a8977a'; g.fillRect(0,0,w,h); const tones=['#e3d5b5','#d8c59c','#cdb88c','#e9dcc0','#d2bf97','#c9b287'];
+    for(let r=0;r<5;r++){let x=-Math.random()*40; while(x<w){const rw=40+Math.random()*60; g.fillStyle=tones[(Math.random()*tones.length)|0];
+      g.fillRect(x+1.5,r*h/5+1.5,rw-3,h/5-3); x+=rw;}}
+    speck(g,w,h,4000,.12);});
+  const PEDRISCO=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#bdb7ab'; g.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){const v=(150+Math.random()*80)|0; g.fillStyle='rgb('+v+','+(v-4)+','+(v-12)+')'; g.beginPath();
+      g.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*2.2,1+Math.random()*1.6,Math.random()*3,0,Math.PI*2); g.fill();}});
+  const GRAMA=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#6b8a4a'; g.fillRect(0,0,w,h);
+    for(let i=0;i<2200;i++){const k=Math.random(); g.fillStyle=k<.5?'rgba(40,70,30,.35)':'rgba(160,190,110,.3)'; g.fillRect(Math.random()*w,Math.random()*h,1.5,2.5);}});
+  // piso clicável: o pátio inteiro responde, o destaque fica na pedra do estar
+  const room={n:'Pátio',d:'aberto para o quintal, com estar e deck da suíte sob cobertura de 2 m com forro de madeira, que segue pela ala até o fim da área de serviço, e jardim',h:false,t:'ext'};
+  room.d=br(x1-x0)+' × '+br(z1-z0)+' m · '+room.d; room.a=+((x1-x0)*(z1-z0)).toFixed(2); room.r=[PX(x0),PZ(z0),PX(x1),PZ(z1)];
+  const pick=o=>{o.castShadow=false; o.userData.room=room; floors.push(o); return o;};
+  room.mesh=pick(box(x0,x1,-0.15,0,zE,z1,tiled(SAO_TOME,1.5,x1-x0,z1-zE),m.g));         // estar de pedra, 3 cm abaixo da cozinha
+  pick(box(pX0,x1,-0.15,-0.03,z0,zE,tiled(PEDRISCO,0.4,x1-pX0,zE-z0),m.g));              // pedrisco do caminho e da faixa da ala
+  pick(box(x0,pX0,-0.15,-0.04,z0,zE,tiled(GRAMA,1,pX0-x0,zE-z0),m.g));                   // jardim de forração
+  pick(box(-2.1,x1,-0.15,0.03,-6.4,-3.9,floorMat('deck',x1+2.1,2.5),m.g));               // deck da suíte, no nível do quarto
+  pick(box(pX1,x1,-0.15,0,z0,-9.6,tiled(SAO_TOME,1.5,x1-pX1,-9.6-z0),m.g));              // piso de serviço na porta da área de serviço
+  box(pX0-0.04,pX0,-0.15,0.01,z0,zE,M.band,m.g); box(x0,x1,-0.15,0.01,z0-0.06,z0,M.band,m.g); // guias do jardim e do fim do pátio
+  for(let z=Z(1093)-0.6,i=0;z>z0+0.3;z-=0.62,i++){ if(z>zE-0.3) continue; // pisantes no mesmo passo e eixo dos que seguem até o gourmet
+    const x=-2.85+(i%2?0.08:-0.08); box(x-0.32,x+0.32,-0.15,0.0,z-0.22,z+0.22,M.pis,m.g).castShadow=false;}
+  // canteiros de alvenaria grafite: o alto esconde a porta da suíte de quem está na cozinha; o baixo cobre a parede cega do closet
+  M.terra=new THREE.MeshStandardMaterial({color:0x4a3b2c,roughness:1});
+  M.folha=new THREE.MeshStandardMaterial({color:0x44703a,roughness:.85});
+  const leaf=(x,y,z,r,sx,sy,sz,mat,g)=>{const l=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat||M.leaf); l.scale.set(sx,sy,sz); l.position.set(x,y,z); l.castShadow=l.receiveShadow=true; (g||m.g).add(l); return l;};
+  box(-2.1,x1,-0.15,0.5,-3.9,-3.45,M.volume,m.g,true); box(-2.05,x1,0.5,0.52,-3.85,-3.5,M.terra,m.g);
+  [-1.95,-1.62,-1.3,-1.05].forEach((x,i)=>[[-0.08,-0.09],[0.08,0.09]].forEach(([dx,dz],j)=>leaf(x+dx,1.15+0.12*((i+j)%2),-3.675+dz,0.2,0.75,3.0,0.75,M.folha))); // folhagens altas (ráfis)
+  box(-1.85,x1,-0.15,0.4,-9.6,-6.4,M.volume,m.g,true); box(-1.8,x1,0.4,0.42,-9.55,-6.45,M.terra,m.g);
+  for(let z=-9.3;z<-6.6;z+=0.55) leaf(-1.3+Math.sin(z*5)*0.12,0.6,z,0.3,1.3,0.75,1.3);                     // folhagens de sombra
+  [[-3.75,-5.45,0.26],[x0+0.35,-10.85,0.3],[-3.7,-10.8,0.24],[x0+0.32,-5.45,0.22]].forEach(([x,z,r])=>leaf(x,r*0.8-0.04,z,r,1,0.85,1));
+  // jabuticabeira com vários troncos saindo de baixo, copa densa e as frutas grudadas no tronco
+  const tall=new THREE.Group(), tx=-4.1, tz=-9.0, upV=new THREE.Vector3(0,1,0);
+  const casca=new THREE.MeshStandardMaterial({color:0x9b8b76,roughness:.9}), copa=new THREE.MeshStandardMaterial({color:0x3f6a35,roughness:.85}), fruta=new THREE.MeshStandardMaterial({color:0x24121f,roughness:.3});
+  [[0.25,0.05],[-0.2,0.22],[0.05,-0.28],[-0.25,-0.12],[0.18,0.25]].forEach(([dx,dz],i)=>{
+    const a=new THREE.Vector3(tx+dx*0.15,-0.04,tz+dz*0.15), b=new THREE.Vector3(tx+dx*1.6,2.1+0.15*(i%2),tz+dz*1.6), d=b.clone().sub(a), len=d.length();
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,len,8),casca); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(upV,d.normalize()); c.castShadow=true; m.g.add(c);
+    for(let k=0;k<7;k++){const p=a.clone().lerp(b,0.12+0.08*k), s=new THREE.Mesh(new THREE.SphereGeometry(0.024,8,6),fruta);
+      s.position.set(p.x+Math.sin(k*2.1+i)*0.06,p.y,p.z+Math.cos(k*2.1+i)*0.06); m.g.add(s);}
+  });
+  [[0,2.85,0,0.75],[0.4,2.55,0.35,0.5],[-0.4,2.6,-0.35,0.5],[0.35,2.5,-0.45,0.48],[-0.35,2.55,0.45,0.5],[0.05,3.3,0.1,0.55],[-0.45,2.35,0.1,0.42],[0.45,2.35,-0.05,0.42]]
+    .forEach(([dx,y,dz,r])=>leaf(tx+dx,y,tz+dz,r,1,0.8,1,copa,tall));
+  // muro da divisa a 3 m no trecho do pátio, com trepadeira na face de dentro
+  const muro=new THREE.Group(); m.muro=muro;
+  box(xL-MT,xL,MH,3.0,z0,z1,M.wall,muro,true);
+  for(let z=z0+0.2;z<z1-0.1;z+=0.33) for(let y=0.75;y<2.95;y+=0.42) if(Math.sin(z*7.3+y*3.1)<0.35) leaf(x0+0.07,y+Math.sin(z*11)*0.08,z,0.22,0.35,1,1.3,M.folha,muro);
+  m.solid.push((g,cap)=>{if(cap>=3){g.add(tall); g.add(muro);}}); // copa e muro alto saem da planta cortada a 1,20 m
+  // cobertura em L no estilo da referência: caixa de chapa preta em volta, telha termoacústica por cima e forro de réguas de freijó por baixo,
+  // com vigas pretas transversais e spots de LED quadrados no meio; 2 m à frente da porta da cozinha (a largura toda do pátio) e 2 m ao longo
+  // da ala, da porta da suíte até o fim da área de serviço; presa nas paredes e pendurada por tirantes nos beirais, sem pilar no pátio;
+  // acima da sanfonada (2,80 m) e abaixo dos beirais (3,45 m); a calha corre por dentro da caixa e desce por dois condutores nas pontas
+  const T=m.top, cA=z1-2, cB=x1-2, cE=z0, fw=0.06, yF=3.14, yT=3.42, yC0=3.04, yC1=3.44; // cA/cB: bordas soltas; cE: fim da faixa da ala
+  const st=(a,b,y0,y1,c,d,mat)=>box(a,b,y0,y1,c,d,mat||M.frame,T);
+  const LAMBRI=canvasTex(256,256,(g,w,h)=>{ // 8 réguas de 10 cm de freijó com friso escuro; o desenho cobre 0,80 m
+    const tons=['#cf9f6c','#d8aa78','#c49264','#dcae7e','#ca9a66','#d3a472','#c08f60','#d9ab7c'];
+    for(let i=0;i<8;i++){const x=i*w/8; let y=-Math.random()*h; while(y<h){const len=h*(.6+Math.random()*.8);
+      g.fillStyle=tons[(Math.random()*tons.length)|0]; g.fillRect(x,y,w/8,len);
+      for(let k=0;k<5;k++){g.fillStyle='rgba(90,55,25,'+(.08+Math.random()*.1).toFixed(2)+')'; g.fillRect(x+3+Math.random()*(w/8-6),y,1,len);}
+      g.fillStyle='rgba(50,30,15,.45)'; g.fillRect(x,y,w/8,1.5); y+=len;}
+      g.fillStyle='rgba(35,20,10,.7)'; g.fillRect(x,0,2,h);}
+    speck(g,w,h,1500,.1);});
+  const forro=(w,d,rot)=>{const t=LAMBRI.clone(); t.needsUpdate=true;
+    if(rot){t.center.set(0.5,0.5); t.rotation=Math.PI/2; t.repeat.set(d/0.8,w/0.8);} else t.repeat.set(w/0.8,d/0.8);
+    return new THREE.MeshStandardMaterial({map:t,roughness:.65});};
+  // corpo do telhado: chapa por cima, forro por baixo (réguas no comprimento de cada faixa)
+  box(x0+fw,x1,yF,yT,cA+fw,z1,[M.frame,M.frame,M.roof,forro(x1-x0-fw,z1-cA-fw,true),M.frame,M.frame],T);
+  box(cB+fw,x1,yF,yT,cE+fw,cA+fw,[M.frame,M.frame,M.roof,forro(x1-cB-fw,cA-cE,false),M.frame,M.frame],T);
+  // caixa preta nas bordas: no muro, na borda solta da cozinha, na borda solta da ala e no fim da área de serviço
+  st(x0,x0+fw,yC0,yC1,cA,z1); st(x0+fw,cB,yC0,yC1,cA,cA+fw); st(cB,cB+fw,yC0,yC1,cE,cA+fw); st(cB+fw,x1,yC0,yC1,cE,cE+fw);
+  st(x0+fw,x1,3.08,yF,z1-0.04,z1); st(x1-0.04,x1,3.08,yF,cE+fw,z1-0.04);                            // cantoneiras nas paredes
+  // vigas pretas transversais a cada 0,70 m; a da faixa da cozinha que segue a borda da ala marca a quina do L
+  for(let k=-2;k<=2;k++){const x=cB+0.04+0.7*k; st(x-0.04,x+0.04,3.08,yF,cA+fw,z1-0.04);}
+  const zV=[]; for(let z=cA;z>cE+0.3;z-=0.7) zV.push(z);
+  zV.forEach(z=>st(cB+fw,x1-0.04,3.08,yF,z-0.04,z+0.04));
+  // spots de LED quadrados no meio de cada vão entre vigas
+  const spot=(x,z)=>{st(x-0.07,x+0.07,yF-0.003,yF,z-0.07,z+0.07).castShadow=false; st(x-0.05,x+0.05,yF-0.006,yF-0.003,z-0.05,z+0.05,M.lamp).castShadow=false;};
+  const xV=[x0+fw]; for(let k=-2;k<=2;k++) xV.push(cB+0.04+0.7*k); xV.push(x1-0.04);
+  for(let i=0;i<xV.length-1;i++) spot((xV[i]+xV[i+1])/2,(cA+z1)/2);
+  zV.push(cE+fw); for(let i=0;i<zV.length-1;i++) spot((cB+x1)/2,(zV[i]+zV[i+1])/2);
+  // arandelas pretas de luz para cima e para baixo, na parede da cozinha e na da ala (ficam no modo sem teto e saem da planta cortada)
+  const arandela=(x,z,nx,nz)=>{const cx=x+nx*0.04, cz=z+nz*0.04, hx=nx?0.04:0.05, hz=nz?0.04:0.05; // nx/nz: para onde a parede olha
+    m.solid.push([cx-hx,cx+hx,2.18,2.42,cz-hz,cz+hz,M.frame,true]);
+    [2.17,2.42].forEach(y=>m.solid.push([cx-hx+0.01,cx+hx-0.01,y,y+0.01,cz-hz+0.01,cz+hz-0.01,M.lamp,true]));};
+  arandela(-4.75,z1,0,-1); [-6.1,-8.0,-10.72].forEach(z=>arandela(x1,z,-1,0));
+  // tirantes de aço presos nos beirais seguram as bordas soltas
+  const rod=(a,b)=>{const d=b.clone().sub(a), c=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,d.length(),8),M.steel);
+    c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(upV,d.normalize()); c.castShadow=true; T.add(c);};
+  const bA=Z(1093)-0.6, bB=X(583)-0.6; // faces dos beirais da cozinha e da ala, onde os tirantes se prendem
+  [-4.55,-3.2].forEach(x=>{rod(new THREE.Vector3(x,3.9,bA),new THREE.Vector3(x,yC1-0.04,cA+0.03)); st(x-0.05,x+0.05,3.84,3.96,bA-0.01,bA);});
+  [-5.0,-7.0,-9.0,-10.95].forEach(z=>{rod(new THREE.Vector3(bB,3.9,z),new THREE.Vector3(cB+0.03,yC1-0.04,z)); st(bB-0.01,bB,3.84,3.96,z-0.05,z+0.05);});
+  // condutores nas duas pontas, cada um num ralo: um no muro e o outro colado na parede da ala, no fim da área de serviço
+  // (o fim da faixa fica aberto, para a vista correr até o fundo do quintal)
+  [[x0+0.05,cA-0.05],[x1-0.06,cE+fw+0.05]].forEach(([x,z])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,yC1-0.06,10),M.frame);
+    p.position.set(x,(yC1-0.06)/2,z); p.castShadow=true; T.add(p); st(x-0.1,x+0.1,0.002,0.008,z-0.1,z+0.1,M.steel);});
+  // mesa redonda para 4 junto à porta da cozinha e banco de madeira junto ao muro, sob a jabuticabeira
+  const mx=-3.75, mz=-4.15;
+  Cm(mx,mz,0.5,0.72,0.76,M.oak); Cm(mx,mz,0.05,0.03,0.72,M.black); Cm(mx,mz,0.26,0,0.03,M.black);
+  [[0.72,0],[-0.72,0],[0,0.72],[0,-0.72]].forEach(([dx,dz])=>chair(PX(mx+dx),PZ(mz+dz)));
+  Fm(x0+0.15,x0+0.6,0.42,0.47,-7.6,-5.9,M.oak); [-7.45,-6.05].forEach(z=>Fm(x0+0.2,x0+0.55,-0.04,0.42,z-0.05,z+0.05,M.black));
+}
 fg=furn;
 
 /* ---------- Tema ---------- */
@@ -1073,7 +1182,7 @@ function select(room){
   room.mesh.material.emissive.copy(accent).multiplyScalar(.35);
   document.getElementById('r-nm').textContent=room.n;
   document.getElementById('r-ar').textContent=room.a.toFixed(2).replace('.',',')+' m²';
-  document.getElementById('r-mt').textContent=room.d+' · pé-direito '+(room.h||'3,50')+' m';
+  document.getElementById('r-mt').textContent=room.d+(room.h===false?'':' · pé-direito '+(room.h||'3,50')+' m'); // h false: ao ar livre
   roomPill.hidden=false;
 }
 document.getElementById('r-x').addEventListener('click',()=>select(null));
@@ -1092,17 +1201,18 @@ document.querySelectorAll('.card').forEach(card=>{
 
 /* camadas (muros, móveis e adicionais) e centralizar */
 document.getElementById('b-center').addEventListener('click',recenter);
-const layer={lot:true,furn:true,pergolado:false,gourmet:false,canil:false,sol:false}; // adicionais em estudo e sol real começam desligados
+const layer={lot:true,furn:true,pergolado:false,patio:false,gourmet:false,canil:false,sol:false}; // adicionais em estudo e sol real começam desligados
 const shown=o=>{for(;o;o=o.parent) if(!o.visible) return false; return true;};
 function syncLayers(){
   lot.visible=layer.lot; furn.visible=layer.furn;
   for(const k in EXTRAS){const m=EXTRAS[k]; m.g.visible=m.deps.every(d=>layer[d]); m.furn.visible=layer.furn;}
-  backWall.visible=!layer.canil; backGate.visible=layer.canil;
+  backWall.visible=!layer.canil; backGate.visible=layer.canil; EXTRAS.patio.muro.visible=layer.lot;
   solarCard.hidden=!layer.sol; if(!layer.sol) setPlay(false); roseB=null; applySun();
   document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',layer[b.dataset.layer]));
   if(selected&&!shown(selected.mesh)) select(null);
 }
-document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{layer[b.dataset.layer]=!layer[b.dataset.layer]; syncLayers();}));
+const EXCL={patio:'pergolado',pergolado:'patio'}; // ocupam o mesmo vão: ligar um desliga o outro
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer; layer[k]=!layer[k]; if(layer[k]&&EXCL[k]) layer[EXCL[k]]=false; syncLayers();}));
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{
