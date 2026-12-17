@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projeto elétrico · Casa Alto da Colina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#eceff1; --paper:#ffffff; --ink:#1b2632; --muted:#5b6977; --line:#d3d9de; --soft:#f4f6f7; --accent:#c1402c;
+  --wall:#2a3139; --floor:#fbfbfa; --ground:#e3eadb; --street:#cfd4d8;
+  --ilum:#e3a008; --tug:#2b7bd6; --tue:#d2432c; --ac:#12a094; --res:#7d8790; --dados:#7a5bd0; --laje:#3d444c; --chao:#9a6a3a;
+  --f-display:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+a{color:inherit}
+header.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 18px) max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px))}
+header.top h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:24px;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+header.top p{margin:5px 0 0;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+header.top .sp{flex:1}
+.lnk{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--line);background:var(--paper);
+  font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;color:var(--ink)}
+.lnk:hover{border-color:var(--ink)}
+.lnk svg{width:15px;height:15px}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.plan-card{position:relative;height:calc(100vh - 110px);min-height:520px;overflow:hidden;display:flex;flex-direction:column}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.chip{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;height:28px;padding:0 11px;cursor:pointer;
+  font-family:var(--f-display);font-weight:600;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:transparent}
+.chip:focus-visible,.tg:focus-visible,.lnk:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tools .sp{flex:1}
+.zoom{display:flex;gap:4px}
+.zoom .chip{width:30px;padding:0;font-size:16px}
+#plan{flex:1;width:100%;min-height:0;touch-action:none;cursor:grab;background:#f7f8f8}
+#plan.drag{cursor:grabbing}
+.banner{position:absolute;left:12px;right:12px;top:58px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--ink);color:#fff;
+  font-size:12.5px;box-shadow:0 6px 18px rgba(15,23,32,.2)}
+.banner b{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.banner span{flex:1;min-width:0}
+.banner button{appearance:none;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;display:grid;place-items:center}
+.banner svg{width:13px;height:13px}
+.tip{position:absolute;z-index:4;max-width:280px;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,32,.18);font-size:12.5px;pointer-events:auto}
+.tip h3{margin:0 0 2px;font-family:var(--f-display);font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:uppercase;line-height:1.15}
+.tip .m{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.tip .c{margin-top:6px;display:flex;gap:6px;align-items:baseline}
+.tip .c i{flex:none;width:10px;height:10px;border-radius:3px;display:inline-block;transform:translateY(1px)}
+.tip button{margin-top:8px}
+[hidden]{display:none!important}
+
+.side{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 110px);min-height:520px;overflow:auto}
+.side section{padding:12px 14px}
+.side h2,.doc h2{margin:0 0 8px;font-family:var(--f-mono);font-weight:500;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.tgs{display:flex;flex-direction:column;gap:2px}
+.tg{appearance:none;display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 6px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:var(--ink);font:inherit;font-size:13px;text-align:left}
+.tg:hover{background:var(--soft)}
+.tg i{flex:none;width:14px;height:14px;border-radius:4px}
+.tg span{flex:1}
+.tg::after{content:"";width:28px;height:16px;border-radius:9px;flex:none;background:radial-gradient(circle at 8px 50%,#fff 5px,transparent 5.6px) var(--line)}
+.tg[aria-pressed="true"]::after{background:radial-gradient(circle at 20px 50%,#fff 5px,transparent 5.6px) var(--accent)}
+.leg{display:grid;grid-template-columns:30px 1fr;gap:5px 8px;align-items:center;font-size:12px}
+.leg svg{width:30px;height:22px;overflow:visible}
+.cmds{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12px}
+.cmds b{font-family:var(--f-mono);font-weight:500;color:var(--ilum);filter:brightness(.8)}
+.cmds em{font-style:normal;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+
+.doc{padding:16px max(20px,env(safe-area-inset-right,0px)) 40px max(20px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.doc .card{padding:16px 18px}
+.doc .wide{grid-column:1/-1}
+.doc h3{margin:0 0 10px;font-family:var(--f-display);font-weight:600;font-size:20px;letter-spacing:.05em;text-transform:uppercase;line-height:1.1}
+.doc p{margin:0 0 8px}
+.doc ol,.doc ul{margin:0;padding-left:20px}
+.doc li{margin:0 0 6px}
+.corte{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.corte svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font-family:var(--f-mono);font-weight:500;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+tbody tr.on{background:#fff4e6}
+tfoot td{font-weight:600;border-bottom:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;transform:translateY(1px)}
+.tablewrap{overflow-x:auto}
+.mat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;font-size:13px}
+.mat div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:3px 0}
+.mat b{font-family:var(--f-mono);font-weight:500;white-space:nowrap}
+
+/* planta */
+#plan text{font-family:var(--f-mono)}
+#plan .rn{font-family:var(--f-display);font-weight:600;font-size:22px;letter-spacing:.06em;text-transform:uppercase;fill:#8b96a1}
+#plan .ra{font-size:15px;fill:#a3acb5}
+#plan .ext{font-family:var(--f-display);font-weight:600;font-size:21px;letter-spacing:.06em;text-transform:uppercase;fill:#7f9171}
+#plan .pt{cursor:pointer}
+#plan .lb{font-size:12px;font-weight:500;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+#plan.hl .el{opacity:.1}
+#plan.hl .el.on{opacity:1}
+#plan.no-ramal .rm{display:none}
+#plan .pt.sel>*:first-child{filter:drop-shadow(0 0 4px rgba(193,64,44,.9))}
+
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  .plan-card{height:68vh}
+  .side{height:auto;overflow:visible}
+  .doc{grid-template-columns:1fr}
+  .corte{grid-template-columns:1fr}
+  .mat{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A3 portrait;margin:12mm}
+  body{background:#fff}
+  header.top .lnk,.tools,.banner,.tip,.side section.tgsec{display:none!important}
+  .wrap{display:block;padding:0}
+  .plan-card{height:auto;border:0}
+  #plan{height:330mm;background:#fff}
+  .side{height:auto;overflow:visible;display:grid;grid-template-columns:1fr 1fr;page-break-before:always}
+  .doc{display:block;padding:0}
+  .doc .card{border:0;padding:8px 0;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Projeto elétrico</h1>
+    <p>Casa Alto da Colina · Lote 04 · Jacuí-MG · anteprojeto com distribuição pela laje</p>
+  </div>
+  <div class="sp"></div>
+  <a class="lnk" href="index.html#eletrica"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>Ver em 3D</a>
+  <button class="lnk" id="b-print" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Imprimir</button>
+</header>
+
+<div class="wrap">
+  <section class="card plan-card" aria-label="Planta elétrica">
+    <div class="tools">
+      <div class="views" role="group" aria-label="Enquadramento" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="chip" data-view="casa" aria-pressed="true">Lote</button>
+        <button class="chip" data-view="quartos" aria-pressed="false">Quartos</button>
+        <button class="chip" data-view="social" aria-pressed="false">Sala e cozinha</button>
+        <button class="chip" data-view="frente" aria-pressed="false">Frente</button>
+        <button class="chip" data-view="fundos" aria-pressed="false">Pátio e fundos</button>
+      </div>
+      <div class="sp"></div>
+      <div class="zoom"><button class="chip" id="z-out" aria-label="Afastar">−</button><button class="chip" id="z-in" aria-label="Aproximar">+</button></div>
+    </div>
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Planta da casa com os pontos elétricos, os ramais no entreforro e os eletrodutos sobre a laje"></svg>
+    <div class="banner" id="banner" hidden><span id="banner-t"></span><button id="banner-x" aria-label="Mostrar todos os circuitos"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tip" id="tip" hidden></div>
+  </section>
+
+  <aside class="side">
+    <section class="card tgsec">
+      <h2>Camadas</h2>
+      <div class="tgs" id="tgs"></div>
+      <p class="note">Toque num ponto para ver o circuito, a altura e a potência. Arraste para mover, roda ou pinça para aproximar.</p>
+    </section>
+    <section class="card">
+      <h2>Legenda</h2>
+      <div class="leg" id="leg"></div>
+    </section>
+    <section class="card">
+      <h2>Comandos (letras dos interruptores)</h2>
+      <div class="cmds" id="cmds"></div>
+      <p class="note">* em paralelo: liga e desliga de dois lugares.</p>
+    </section>
+  </aside>
+</div>
+
+<div class="doc">
+  <section class="card wide">
+    <h3>Como a energia chega em cada cômodo</h3>
+    <div class="corte">
+      <svg id="corte" viewBox="0 0 900 440" role="img" aria-label="Corte esquemático de um quarto: eletroduto sobre a laje, descida no centro, caixa no entreforro, ramais até as paredes e eletrodutos descendo até tomadas e interruptores"></svg>
+      <ol>
+        <li><b>Do quadro para a laje.</b> O QDC fica no hall. Os circuitos sobem pela parede até o entreforro do hall e atravessam a laje no centro dele.</li>
+        <li><b>Por cima da laje.</b> Os eletrodutos correm sobre a laje, por baixo do telhado: uma espinha sobre o hall e um ramo para cada cômodo.</li>
+        <li><b>Descida no centro.</b> No centro de cada cômodo o eletroduto desce por uma passagem deixada na laje antes da concretagem e chega numa caixa no entreforro.</li>
+        <li><b>Ramais no entreforro.</b> Da caixa central saem eletrodutos corrugados presos na laje até as luminárias do gesso e até a ponta de cada eletroduto de parede.</li>
+        <li><b>Paredes.</b> Os eletrodutos das paredes sobem até uns 10 cm acima da linha do gesso, com a ponta dentro do entreforro, e descem até as tomadas e interruptores.</li>
+      </ol>
+    </div>
+    <p class="note">Fora de casa vale a mesma ideia: no corredor, no pátio e nos fundos os pontos descem direto da laje pela parede; no jardim, pelo portão e na reserva da área gourmet os fios seguem enterrados até uma caixa de passagem no chão. A ilha da cozinha é o único ponto que precisa de eletroduto pelo piso, porque não encosta em parede.</p>
+  </section>
+
+  <section class="card wide">
+    <h3>Quadro de cargas</h3>
+    <div class="tablewrap"><table id="quadro"></table></div>
+    <p class="note" id="quadro-nota"></p>
+  </section>
+
+  <section class="card">
+    <h3>Levantamento</h3>
+    <div class="mat" id="mat"></div>
+    <p class="note">Metragens medidas na planta, sem sobras; o eletricista acrescenta as folgas e as curvas.</p>
+  </section>
+
+  <section class="card">
+    <h3>Notas para o eletricista</h3>
+    <ul>
+      <li>Deixar as passagens da laje (luvas ou eletroduto de 1" a 1 1/4") no centro de cada cômodo e na borda das paredes externas <b>antes de concretar</b>.</li>
+      <li>Caixa central no entreforro de 10 × 10 cm, acessível pelo furo de uma luminária ou por um alçapão de 30 × 30 cm. Emendas só dentro das caixas.</li>
+      <li>Ramais do entreforro presos na laje, nunca soltos sobre o gesso. Os eletrodutos das paredes ficam com a ponta tampada até a passagem dos fios.</li>
+      <li>Alturas do piso acabado: tomada baixa 0,30 m; tomadas das bancadas e dos banheiros 1,10 m; cabeceiras 0,75 m; interruptores 1,10 m (os de cabeceira 0,85 m); monitor do interfone 1,50 m; chuveiro 2,20 m; ar-condicionado 2,40 m (2,75 m na sala); coifa 2,30 m.</li>
+      <li>Fios de 1,5 mm² nas luzes e 2,5 mm² nas tomadas, no mínimo; terra (verde) em todas as tomadas e aparelhos; neutro azul-claro. Tomadas no padrão brasileiro de 3 pinos, de 20 A na cozinha, na área de serviço e nos aparelhos.</li>
+      <li>DPS no quadro e DRs de 30 mA por grupo, para que um desarme não apague a casa toda. Chuveiros com resistência blindada, que convivem com o DR.</li>
+      <li>Rede e câmeras em eletrodutos próprios, separados dos de energia, seguindo os mesmos caminhos. Deixar um eletroduto vazio de 1" entre a TV e o rack.</li>
+      <li>Interfone: eletroduto seco de 3/4" só para ele, com cabo de 4 vias (CCI ou o indicado pelo fabricante), sem emendas, do monitor até o módulo do muro; caixa 4 × 2 do monitor a 1,50 m do piso, com a tomada do circuito 25 logo abaixo; fio da fechadura pelo muro.</li>
+      <li>Pontos externos com caixa e tomada à prova de tempo (IP65 ou mais). Luminárias de chão e espetos com cabo próprio para enterrar.</li>
+      <li>Este é um anteprojeto. O projeto final, para a ligação na CEMIG, precisa ser conferido e assinado por um profissional habilitado (com ART).</li>
+    </ul>
+  </section>
+
+  <section class="card wide">
+    <h3>Suposições a confirmar</h3>
+    <ul>
+      <li><b>Rede da CEMIG em 127/220 V</b>, com padrão trifásico por causa dos dois chuveiros e dos seis ares. A categoria do padrão sai do cálculo de demanda pela norma da CEMIG (ND-5.1).</li>
+      <li><b>Gesso 20 cm abaixo da laje</b>: 3,30 m nos quartos e na cozinha e 4,30 m na sala. O entreforro de 20 cm cabe a caixa central, os ramais e os spots.</li>
+      <li><b>Laje com telhado embutido</b> por cima, que protege os eletrodutos. Se a laje ficar exposta, eles vão dentro do contrapiso de proteção.</li>
+      <li><b>Chuveiros elétricos de 7.500 W.</b> Com aquecimento solar ou a gás, os circuitos 13 e 14 viram reserva.</li>
+      <li><b>Cooktop de indução</b> com circuito pronto (18). Se for a gás, fica o eletroduto e uma tomada de acendimento.</li>
+      <li><b>Ares do tipo split inverter</b>, com a potência escolhida pela área e pelo sol: os dormitórios 2 e 3 e o escritório pegam o sol da tarde (oés-noroeste). Nos quartos e no escritório a evaporadora fica na parede do corredor, sobre a janela, e a condensadora do outro lado da parede, a 2,40 m. A sala e a cozinha não têm parede livre para fora, então as condensadoras ficam sobre a laje da cozinha, num trecho sem telha, atrás da platibanda.</li>
+      <li><b>"Corredor"</b> foi lido como o corredor lateral de fora, do lado dos quartos, que liga a garagem ao quintal. O hall de dentro também ganhou balizadores de vigia com sensor.</li>
+      <li><b>Frente como na foto de referência</b>: spots no forro de madeira, arandelas de facho para cima e para baixo na pedra e nos muros, LED sob os pisantes do caminho, espetos no jardim e embutidos de solo iluminando a fachada. A frente liga sozinha pela fotocélula com timer e também pelo interruptor da porta.</li>
+      <li><b>Área gourmet futura</b>: circuito 26 de 10 mm², com disjuntor de 50 A no QDC, termina numa caixa no chão atrás da casa com o cabo enrolado; dali sai um eletroduto enterrado vazio até a frente da área gourmet. Lá ela ganha um quadro próprio com DR.</li>
+      <li><b>Interfone do portão social</b>: monitor com vídeo na parede da cozinha, junto à passagem para o hall, a 1,50 m do piso, ligado na tomada do circuito 25. O módulo com câmera fica no muro, do lado da rua, ao lado do portão social, e é alimentado pelo próprio monitor. O cabo vai num eletroduto seco só dele (separado da energia): sobe da parede da cozinha até a laje, corre sobre ela até a frente, desce pela face do pilar entre a garagem e a entrada e segue enterrado até o muro. Coloquei também uma fechadura elétrica no portão social, que abre pelo monitor; dá para tirar.</li>
+      <li><b>Extras sugeridos</b>: ponto do motor do portão, reserva para carregador de carro elétrico na garagem e tubulação seca para rede e câmeras. Dá para cortar qualquer um.</li>
+    </ul>
+  </section>
+</div>
+
+<script src="eletrica.js"></script>
+<script>
+(function(){
+const E=window.ELETRICA, S=E.S, NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('plan');
+const br=(v,d)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const GC=g=>E.GRUPOS[g].cor;
+const circ=n=>E.CIRC.find(c=>c.n===n);
+
+/* paredes e cômodos, iguais aos do modelo 3D (px da prancha) */
+const WALLS=[
+  [583,58,1094,75,[[750,927,'jc']]],
+  [583,75,600,1093,[[150,237,'g'],[725,915,'pb']]],
+  [583,1093,600,1653,[[1513,1653,'v']]],
+  [583,1653,600,2428,[]],
+  [1077,75,1094,2113,[[277,396,'w'],[1053,1193,'w'],[1328,1506,'w'],[1636,1730,'w'],[1848,2025,'w']]],
+  [600,253,1077,271,[]],
+  [893,271,911,626,[[520,608,'d','a',1]]],
+  [600,626,1077,643,[[683,790,'o']]],
+  [600,997,1077,1015,[[610,697,'d','a',-1]]],
+  [708,1015,725,1760,[[1125,1213,'d','b',1],[1260,1348,'d','a',1],[1623,1710,'d','a',1]]],
+  [725,1228,1077,1246,[]],
+  [725,1589,1077,1606,[]],
+  [600,1760,1077,1778,[[610,697,'d','a',1]]],
+  [583,2096,1272,2113,[[1127,1222,'d','b',-1]]],
+  [1255,2113,1272,2723,[]],
+  [90,1093,583,1110,[[208.5,583,'sf']]],
+  [90,1093,107,1653,[]],
+  [90,1653,107,2428,[]],
+  [90,2408,583,2428,[[190,368,'w'],[460,570,'d4']]],
+  [583,2693,600,2723,[]]
+];
+const ROOMS=[
+  ['Área de serviço',[600,75,1077,253],'6,05'],['Closet',[600,271,893,626],'7,44'],['Banho suíte',[911,271,1077,626],'4,20'],
+  ['Suíte',[600,643,1077,997],'12,09'],['Hall',[600,1015,708,1760],'5,67'],['Escritório',[725,1015,1077,1228],'5,36'],
+  ['Dormitório 2',[725,1246,1077,1589],'8,64'],['Banheiro',[725,1606,1077,1760],'3,87'],['Dormitório 3',[600,1778,1077,2096],'10,88'],
+  ['Garagem',[600,2113,1255,2723],'28,48'],['Cozinha',[107,1110,583,1653],'18,48'],['Jantar',[107,1653,583,2030],''],['Estar',[107,2030,583,2408],''],
+  ['Entrada',[442,2428,583,2723],'']
+];
+const FURN=[ // contornos dos móveis, para achar os pontos
+  [905,990,80,150],[1000,1072,80,140],[600,665,271,626],[665,893,271,336],[1015,1077,440,500],[1030,1077,525,620],[911,1000,416,421],
+  [815,995,760,989],[762,808,945,989],[1002,1048,945,989],[760,1060,1015,1075],[1030,1077,1150,1228],
+  [832,1015,1353,1589],[787,828,1545,1589],[1019,1060,1545,1589],[860,1077,1246,1306],
+  [735,860,1711,1760],[892,944,1698,1760],[965,970,1666,1760],[795,978,1861,2096],[750,791,2052,2096],[982,1023,2052,2096],[720,1000,1778,1838],
+  [107,176,1200,1577],[107,170,1115,1195],[310,429,1202,1499],[250,487,1721,1840],[107,160,1700,1860],
+  [107,225,1969,2313],[300,395,2088,2194],[535,577,2011,2271],[661,869,2159,2681],[986,1194,2159,2681]
+];
+
+/* ---------- desenho ---------- */
+const parts={};
+function layer(id){const g=document.createElementNS(NS,'g'); g.id='L-'+id; svg.appendChild(g); parts[id]=g; return g;}
+function el(tag,attrs,parent,txt){const e=document.createElementNS(NS,tag); for(const k in attrs) if(attrs[k]!==undefined) e.setAttribute(k,attrs[k]); if(txt!==undefined) e.textContent=txt; (parent||svg).appendChild(e); return e;}
+const f1=v=>Math.round(v*10)/10;
+
+// terreno, rua, muros e portões
+const base=layer('base');
+const xL=E.PX(E.xL), xR=E.PX(E.xR), zF=E.PZ(E.FRONT), MT=0.15*S, zTop=-560;
+el('rect',{x:xL,y:zTop,width:xR-xL,height:zF-zTop,fill:'var(--ground)'},base);
+el('rect',{x:-200,y:zF,width:1700,height:1.5*S,fill:'#e3e6e8'},base);
+el('rect',{x:-200,y:zF+1.5*S,width:1700,height:400,fill:'var(--street)'},base);
+el('text',{x:681,y:zF+3.6*S,'text-anchor':'middle',class:'ext',style:'fill:#8f98a0'},base,'Rua João Antônio Arantes');
+el('rect',{x:600,y:2723,width:655,height:zF-2723,fill:'#d8dcdf'},base); // entrada de carros
+// pisantes do caminho (com LED por baixo)
+[[11.35,11.90],[12.02,12.57],[12.69,13.24],[13.36,13.91]].forEach(([a,b])=>el('rect',{x:E.PX(-1.95),y:E.PZ(a),width:0.91*S,height:(b-a)*S,fill:'#e1ddd5',stroke:'#c9c3b8','stroke-width':2},base));
+const pg=[E.PX(-1.944),E.PX(-1.044)], gg=[620,1235];
+[[xL-MT,pg[0]],[pg[1],gg[0]],[gg[1],xR+MT]].forEach(([a,b])=>el('rect',{x:a,y:zF-MT,width:b-a,height:MT,fill:'#9aa3ab'},base));
+el('rect',{x:xL-MT,y:zTop,width:MT,height:zF-zTop,fill:'#9aa3ab'},base); el('rect',{x:xR,y:zTop,width:MT,height:zF-zTop,fill:'#9aa3ab'},base);
+[pg,gg].forEach(([a,b])=>el('line',{x1:a,y1:zF-MT/2,x2:b,y2:zF-MT/2,stroke:'#6b747c','stroke-width':4,'stroke-dasharray':'10 6'},base));
+el('text',{x:(pg[0]+pg[1])/2,y:zF-MT-10,'text-anchor':'middle',class:'ra'},base,'pedestres');
+el('text',{x:(gg[0]+gg[1])/2,y:zF-MT-10,'text-anchor':'middle',class:'ra'},base,'portão da garagem');
+// área gourmet futura (contorno)
+const gz=E.PZ(E.FRONT-36+6.6);
+el('path',{d:`M${xL} ${gz} H${E.PX(0)} V${zTop}`,fill:'none',stroke:'#7f9171','stroke-width':3,'stroke-dasharray':'14 8'},base);
+el('text',{x:(xL+E.PX(0))/2,y:gz-30,'text-anchor':'middle',class:'ext'},base,'Área gourmet futura');
+el('text',{x:(xL+E.PX(0))/2,y:gz-8,'text-anchor':'middle',class:'ra'},base,'ganha um quadro próprio');
+el('text',{x:330,y:860,'text-anchor':'middle',class:'ext'},base,'Pátio');
+el('text',{x:1185,y:900,'text-anchor':'middle',class:'ext',transform:'rotate(-90 1185 900)'},base,'Corredor lateral');
+el('text',{x:840,y:-150,'text-anchor':'middle',class:'ext'},base,'Fundos');
+el('text',{x:255,y:2760,'text-anchor':'middle',class:'ext'},base,'Jardim');
+// pisos e nomes dos cômodos
+ROOMS.forEach(([n,[x1,z1,x2,z2],a])=>{
+  el('rect',{x:x1,y:z1,width:x2-x1,height:z2-z1,fill:n==='Garagem'||n==='Entrada'?'#f0f1f1':'var(--floor)'},base);
+});
+const movel=layer('movel');
+FURN.forEach(([x1,x2,z1,z2])=>el('rect',{x:x1,y:z1,width:x2-x1,height:z2-z1,fill:'none',stroke:'#c3c9ce','stroke-width':2,rx:3},movel));
+[1238,1312,1388,1462].forEach(z=>el('circle',{cx:458,cy:z,r:22,fill:'none',stroke:'#c3c9ce','stroke-width':2},movel));
+const names=layer('names');
+ROOMS.forEach(([n,[x1,z1,x2,z2],a])=>{
+  const narrow=(x2-x1)<130;
+  if(narrow){const cx=(x1+x2)/2, cy=z1+150; el('text',{x:cx,y:cy,class:'rn','text-anchor':'middle',transform:`rotate(-90 ${cx} ${cy})`},names,n); return;}
+  el('text',{x:x1+14,y:z1+30,class:'rn'},names,n);
+  if(a) el('text',{x:x1+14,y:z1+50,class:'ra'},names,a+' m²');
+});
+// paredes com vãos
+const walls=layer('walls');
+WALLS.forEach(([x1,z1,x2,z2,ops])=>{
+  const horiz=(x2-x1)>=(z2-z1), A=horiz?x1:z1, B=horiz?x2:z2;
+  const piece=(a,b)=>{if(b<=a) return; horiz?el('rect',{x:a,y:z1,width:b-a,height:z2-z1,fill:'var(--wall)'},walls):el('rect',{x:x1,y:a,width:x2-x1,height:b-a,fill:'var(--wall)'},walls);};
+  let cur=A;
+  ops.slice().sort((p,q)=>p[0]-q[0]).forEach(([a,b,k,hg,sd])=>{
+    piece(cur,a); cur=b;
+    const mid=horiz?(z1+z2)/2:(x1+x2)/2;
+    const L=(u0,v0,u1,v1,st)=>horiz?el('line',Object.assign({x1:u0,y1:v0,x2:u1,y2:v1},st),walls):el('line',Object.assign({x1:v0,y1:u0,x2:v1,y2:u1},st),walls);
+    const thin={stroke:'var(--wall)','stroke-width':2};
+    if(k==='w'||k==='jc'){[horiz?z1:x1,mid,horiz?z2:x2].forEach(v=>L(a,v,b,v,{stroke:'#5f6b76','stroke-width':v===mid?2.5:1.5}));}
+    else if(k==='g'||k==='pb'){L(a,mid-3,b-(b-a)*0.45,mid-3,thin); L(a+(b-a)*0.45,mid+3,b,mid+3,thin);}
+    else if(k==='sf'){let d=''; const n=12, w=(b-a)/n; for(let i=0;i<=n;i++){const u=a+i*w, v=mid+(i%2?7:-7); d+=(i?'L':'M')+(horiz?u+' '+v:v+' '+u);} el('path',{d,fill:'none',stroke:'var(--wall)','stroke-width':2},walls);}
+    else if(k==='v'){L(a,mid,b,mid,{stroke:'#8b96a1','stroke-width':1.5,'stroke-dasharray':'6 5'});}
+    else if(k==='d4'){L(a,mid,b,mid,{stroke:'var(--wall)','stroke-width':4});}
+    else if(k==='d'&&hg){
+      const W=b-a, hp=hg==='a'?a:b, oth=hg==='a'?b:a, ff=horiz?(sd>0?z2:z1):(sd>0?x2:x1), end=ff+sd*W;
+      const P=(u,v)=>horiz?u+' '+v:v+' '+u;
+      el('path',{d:`M${P(hp,ff)} L${P(hp,end)}`,stroke:'var(--wall)','stroke-width':3,fill:'none'},walls);
+      const sweep=((hg==='a')===(sd>0))?(horiz?0:1):(horiz?1:0);
+      el('path',{d:`M${P(hp,end)} A${W} ${W} 0 0 ${sweep} ${P(oth,ff)}`,stroke:'#8b96a1','stroke-width':1.5,fill:'none'},walls);
+    }
+  });
+  piece(cur,B);
+});
+
+/* ---------- elétrica ---------- */
+const L={ilum:layer('ilum'),tug:layer('tug'),tue:layer('tue'),ac:layer('ac'),dados:layer('dados'),cmd:layer('cmd'),laje:null};
+const lajeG=layer('laje'); L.laje=lajeG;
+svg.insertBefore(lajeG,parts.ilum); // a rede da laje fica por baixo dos pontos
+const top=layer('top');
+const TIPO={luz:'Ponto de luz no teto',spot:'Spot embutido no gesso',pend:'Pendente',led:'Fita de LED',aran:'Arandela de facho duplo',bali:'Balizador',
+  esp:'Espeto de jardim',emb:'Embutido de solo',proj:'Projetor de LED',int:'Interruptor',sens:'Sensor de presença',foto:'Fotocélula',tom:'Tomada',
+  tue:'Tomada de uso específico',ac:'Ponto do ar-condicionado',chu:'Chuveiro',dados:'Ponto de rede',cam:'Câmera',qdc:'Quadro de distribuição',
+  qdt:'Quadro de rede',padrao:'Padrão de entrada',cx:'Espera',res:'Reserva',ifm:'Monitor do interfone',ife:'Módulo externo do interfone',fech:'Fechadura elétrica'};
+const camada=p=>({luz:'ilum',spot:'ilum',pend:'ilum',led:'ilum',aran:'ilum',bali:'ilum',esp:'ilum',emb:'ilum',proj:'ilum',
+  tom:'tug',tue:'tue',chu:'tue',res:'tue',ac:'ac',int:'cmd',sens:'cmd',foto:'cmd',dados:'dados',cam:'dados',qdt:'dados',ifm:'tue',ife:'dados',fech:'dados'}[p.t]||'top');
+const corDe=p=>{if(p.t==='int'||p.t==='sens'||p.t==='foto') return '#39424a'; if(p.c) return GC(circ(p.c).g); if(p.t==='res'||p.t==='cx') return GC('res'); return GC('dados');};
+const circsDe=p=>p.circs?p.circs:(p.c?[p.c]:[]);
+const OFF=15;
+function marca(p){ // posição do símbolo: um pouco para dentro do cômodo, a partir da face da parede
+  if(!p.f) return [p.x,p.z]; const [nx,nz]=E.FACE[p.f]; return [p.x+nx*OFF,p.z+nz*OFF];
+}
+const ramalG={};
+function curva(a,b,k){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1, m=[(a[0]+b[0])/2-dz/l*l*(k||0.12),(a[1]+b[1])/2+dx/l*l*(k||0.12)];
+  return `M${f1(a[0])} ${f1(a[1])} Q${f1(m[0])} ${f1(m[1])} ${f1(b[0])} ${f1(b[1])}`;}
+// rede sobre a laje (a mais grossa) e a subida do quadro
+E.REDE.forEach(pl=>{el('path',{d:'M'+pl.map(q=>f1(q[0])+' '+f1(q[1])).join(' L'),fill:'none',stroke:'var(--laje)','stroke-width':4.5,'stroke-opacity':.8,'stroke-dasharray':'14 8','stroke-linecap':'round',class:'el lj'},lajeG);});
+el('path',{d:'M'+E.ALIM.map(q=>f1(q[0])+' '+f1(q[1])).join(' L'),fill:'none',stroke:'#111','stroke-width':4,'stroke-dasharray':'22 6 4 6',class:'el lj al'},lajeG);
+// caminhos até as caixas do chão e a espera da área gourmet
+Object.entries(E.CHAO).forEach(([k,c])=>{
+  const v=c.via.concat([[c.c[0],c.c[1]]]);
+  el('path',{d:'M'+v.map(q=>f1(q[0])+' '+f1(q[1])).join(' L'),fill:'none',stroke:'var(--chao)','stroke-width':4,'stroke-dasharray':k==='IL'?'3 6':'12 7','stroke-linecap':'round',class:'el ch'},lajeG);
+});
+el('path',{d:'M'+E.ESPERA_GOURMET.map(q=>f1(q[0])+' '+f1(q[1])).join(' L'),fill:'none',stroke:GC('res'),'stroke-width':5,'stroke-dasharray':'12 7',class:'el c26'},lajeG);
+// interligações dos ares (sala e cozinha: até a laje da cozinha)
+Object.entries(E.COND).forEach(([k,c])=>{
+  const ac=E.P.find(p=>p.t==='ac'&&p.cond===k), g=L.ac, cc='el c'+ac.c;
+  if(c.via) el('path',{d:'M'+c.via.map(q=>f1(q[0])+' '+f1(q[1])).join(' L'),fill:'none',stroke:GC('ac'),'stroke-width':2.5,'stroke-dasharray':'3 5',class:cc},g);
+  else el('line',{x1:ac.x,y1:ac.z,x2:c.x,y2:c.z,stroke:GC('ac'),'stroke-width':2.5,'stroke-dasharray':'3 5',class:cc},g);
+  const w=0.8*S, d=0.3*S, horiz=!!c.laje;
+  const gx=horiz?c.x-w/2:c.x, gy=horiz?c.z-d/2:c.z-w/2;
+  const r=el('g',{class:cc+' pt',transform:`translate(${f1(gx)} ${f1(gy)})`,'data-cond':k},g);
+  el('rect',{width:horiz?w:d,height:horiz?d:w,fill:'#fff',stroke:GC('ac'),'stroke-width':2.5,'stroke-dasharray':c.laje?'6 4':null,rx:3},r);
+  el('circle',{cx:(horiz?w:d)/2,cy:(horiz?d:w)/2,r:Math.min(w,d)*0.32,fill:'none',stroke:GC('ac'),'stroke-width':2},r);
+  if(c.laje) el('text',{x:(horiz?w:d)/2,y:(horiz?d:w)+16,class:'lb',fill:GC('ac'),'text-anchor':'middle'},r,'cond. '+ac.c+' na laje');
+  r.addEventListener('click',ev=>{ev.stopPropagation(); showTip({cond:true,c:ac.c,nome:'Condensadora do '+circ(ac.c).nome.replace(/^Ar /,'ar ').replace(/, .*$/,''),onde:c.laje?'sobre a laje da cozinha, atrás da platibanda':'na parede do corredor, a 2,40 m'},ev);});
+});
+// ramais no entreforro (ou no chão) e descidas da laje
+E.P.forEach(p=>{
+  const r=E.ramal(p); if(!r) return;
+  const g=L[camada(p)]||top, n=E.noDe(p), m=marca(p), cls='el rm '+circsDe(p).map(c=>'c'+c).join(' ');
+  const cor=p.t==='dados'||p.t==='cam'?GC('dados'):corDe(p);
+  if(n&&n.via){el('path',{d:'M'+r.map(q=>f1(q[0])+' '+f1(q[1])).join(' L'),fill:'none',stroke:GC('dados'),'stroke-width':2.8,'stroke-dasharray':'5 4','stroke-linejoin':'round',class:cls},g); return;}
+  if(!n){el('path',{d:`M${f1(r[0][0])} ${f1(r[0][1])} L${f1(m[0])} ${f1(m[1])}`,fill:'none',stroke:'var(--laje)','stroke-width':3,'stroke-dasharray':'8 5',class:cls},g); return;}
+  const to=p.t==='led'?[p.x,p.z]:m;
+  el('path',{d:curva([n.x,n.z],to,n.chao?0.06:0.12),fill:'none',stroke:n.chao?'var(--chao)':cor,'stroke-width':n.chao?2.5:2.2,
+    'stroke-dasharray':n.chao?'9 6':(p.t==='dados'||p.t==='cam'?'4 4':null),'stroke-opacity':.85,class:cls},g);
+});
+// caixas centrais (descidas) e caixas do chão
+Object.entries(E.COMODOS).forEach(([k,c])=>{if(!c.c) return; const [x,z]=c.c;
+  const luz=E.P.some(p=>p.t==='luz'&&p.r===k&&Math.hypot(p.x-x,p.z-z)<4);
+  const g=el('g',{class:'el desc',transform:`translate(${x} ${z})`},luz?svg:top);
+  if(luz){const s=27; el('rect',{x:-s,y:-s,width:2*s,height:2*s,fill:'none',stroke:'var(--laje)','stroke-width':3.5,rx:3},g);
+    [[-s,-s],[s,-s],[s,s],[-s,s]].forEach(([a,b])=>el('line',{x1:a,y1:b,x2:a*0.72,y2:b*0.72,stroke:'var(--laje)','stroke-width':2.5},g));}
+  else{const s=13; el('rect',{x:-s,y:-s,width:2*s,height:2*s,fill:'#fff',stroke:'var(--laje)','stroke-width':3},g);
+    el('path',{d:`M${-s} ${-s}L${s} ${s}M${s} ${-s}L${-s} ${s}`,stroke:'var(--laje)','stroke-width':2},g);
+    el('circle',{r:5,fill:'var(--laje)'},g);}
+  if(luz) svg.insertBefore(g,parts.ilum);
+  g.addEventListener('click',ev=>{ev.stopPropagation(); showTip({desc:k},ev);});
+});
+Object.entries(E.CHAO).forEach(([k,c])=>{const [x,z]=c.c, s=12;
+  const g=el('g',{class:'el desc',transform:`translate(${f1(x)} ${f1(z)})`},top);
+  el('rect',{x:-s,y:-s,width:2*s,height:2*s,fill:'#fff',stroke:'var(--chao)','stroke-width':3},g);
+  el('path',{d:`M${-s} 0H${s}M0 ${-s}V${s}`,stroke:'var(--chao)','stroke-width':2},g);
+  g.addEventListener('click',ev=>{ev.stopPropagation(); showTip({chao:k},ev);});
+});
+
+// símbolos
+function sym(p){
+  const g=L[camada(p)]||top, [mx,mz]=marca(p), cor=corDe(p), cls='el pt '+circsDe(p).map(c=>'c'+c).join(' ')+(p.t==='res'?' c26':'');
+  const grp=el('g',{class:cls,transform:`translate(${f1(mx)} ${f1(mz)})`,'data-p':p.id},g);
+  const rot=p.f?{'+x':0,'-x':180,'+z':90,'-z':-90}[p.f]:0; // eixo "para dentro do cômodo"
+  const lab=(t,dx,dy,col,anchor)=>el('text',{x:dx,y:dy,class:'lb',fill:col||cor,'text-anchor':anchor||'middle','dominant-baseline':'central'},grp,t);
+  const cmdL=p.k&&!p.k.map?E.CMDBY[p.k].l:'';
+  const tag=p.c?p.c+(cmdL?cmdL:''):cmdL;
+  switch(p.t){
+    case 'luz': el('circle',{r:19,fill:'#fff',stroke:cor,'stroke-width':3},grp); el('line',{x1:-19,y1:0,x2:19,y2:0,stroke:cor,'stroke-width':2},grp);
+      el('text',{y:-8,class:'lb',fill:cor,'text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,p.c); el('text',{y:9,class:'lb',fill:cor,'text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,cmdL); break;
+    case 'spot': el('circle',{r:9,fill:'#fff',stroke:cor,'stroke-width':2.5},grp); el('path',{d:'M-6 -6L6 6M6 -6L-6 6',stroke:cor,'stroke-width':2},grp); lab(tag,0,-18); break;
+    case 'pend': el('circle',{r:12,fill:'#fff',stroke:cor,'stroke-width':2.5},grp); el('circle',{r:5,fill:cor},grp); lab(tag,0,-21); break;
+    case 'led': {const dx=p.x2-p.x, dz=p.z2-p.z; el('line',{x1:0,y1:0,x2:dx,y2:dz,stroke:cor,'stroke-width':6,'stroke-dasharray':'10 4','stroke-linecap':'round'},grp);
+      el('line',{x1:0,y1:0,x2:dx,y2:dz,stroke:'transparent','stroke-width':18},grp); lab(tag,dx/2+(Math.abs(dz)>Math.abs(dx)?16:0),dz/2+(Math.abs(dz)>Math.abs(dx)?0:-14)); break;}
+    case 'aran': {const g2=el('g',{transform:`rotate(${rot})`},grp); el('path',{d:'M-15 -11 A11 11 0 0 1 -15 11 Z',fill:cor,stroke:'#fff','stroke-width':1.5},g2); el('path',{d:'M-2 -12 L6 -18 M-2 12 L6 18',stroke:cor,'stroke-width':2},g2); lab(tag,0,-24); break;}
+    case 'bali': {const g2=el('g',{transform:`rotate(${rot})`},grp); el('rect',{x:-15,y:-7,width:9,height:14,fill:cor,rx:2},g2); el('path',{d:'M-3 -4 L5 -9 M-3 0 L7 0 M-3 4 L5 9',stroke:cor,'stroke-width':2},g2); lab(tag,0,-20); break;}
+    case 'esp': el('circle',{r:8,fill:cor},grp); el('path',{d:'M0 -10V-18M8 -6 14 -11M-8 -6 -14 -11',stroke:cor,'stroke-width':2},grp); lab(tag,0,20); break;
+    case 'emb': el('circle',{r:10,fill:'#fff',stroke:cor,'stroke-width':2.5},grp); el('circle',{r:4.5,fill:cor},grp); lab(tag,0,-20); break;
+    case 'proj': {const g2=el('g',{transform:`rotate(${rot})`},grp); el('path',{d:'M-15 -8 L-15 8 L4 14 L4 -14 Z',fill:cor},g2); lab(tag,0,-24); break;}
+    case 'int': el('circle',{r:7,fill:'#39424a'},grp); el('circle',{r:3,fill:'#fff'},grp);
+      lab(p.k.map(k=>E.CMDBY[k].l).join(' '),0,-17,'#39424a'); break;
+    case 'sens': el('circle',{r:11,fill:'#fff',stroke:'#39424a','stroke-width':2.5},grp); el('text',{class:'lb',fill:'#39424a','text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,'S');
+      el('path',{d:'M14 -8 A16 16 0 0 1 14 8M19 -12 A22 22 0 0 1 19 12',fill:'none',stroke:'#39424a','stroke-width':1.6},grp); lab(cmdL,-20,-14,'#39424a'); break;
+    case 'foto': el('circle',{r:11,fill:'#fff',stroke:'#39424a','stroke-width':2.5},grp); el('text',{class:'lb',fill:'#39424a','text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,'F'); lab(cmdL,0,-20,'#39424a'); break;
+    case 'tom': case 'tue': {
+      const g2=el('g',{transform:`rotate(${p.f?rot:-90})`},grp), alto=p.y>1.6, medio=p.y>0.55&&!alto;
+      el('path',{d:'M-9 -11 L12 0 L-9 11 Z',fill:p.t==='tue'||alto?cor:'#fff',stroke:cor,'stroke-width':2.5,'stroke-linejoin':'round'},g2);
+      if(medio&&p.t==='tom') el('path',{d:'M-9 0 L12 0 L-9 11 Z',fill:cor},g2);
+      lab(p.t==='tue'?(p.sig+' '+p.c):String(p.c),0,p.f==='-z'?20:-20); break;}
+    case 'chu': el('circle',{r:13,fill:'#fff',stroke:cor,'stroke-width':2.5},grp); el('path',{d:'M-9 -9 L9 9 M-9 0 L0 9 M0 -9 L9 0',stroke:cor,'stroke-width':1.8},grp); lab('CH '+p.c,0,-22); break;
+    case 'ac': {const w=(p.w||0.85)*S, g2=el('g',{transform:`rotate(${rot+90})`},grp);
+      el('rect',{x:-w/2,y:-6,width:w,height:16,fill:'#fff',stroke:cor,'stroke-width':2.5,rx:3},g2); el('line',{x1:-w/2+6,y1:5,x2:w/2-6,y2:5,stroke:cor,'stroke-width':1.6},g2);
+      lab('AC '+p.c,0,0,cor); grp.lastChild.setAttribute('transform',`translate(${p.f==='+x'?30:p.f==='-x'?-30:0} ${p.f==='+z'?30:p.f==='-z'?-30:0})`); break;}
+    case 'dados': el('rect',{x:-9,y:-9,width:18,height:18,fill:'#fff',stroke:GC('dados'),'stroke-width':2.5,rx:2},grp); el('text',{class:'lb',fill:GC('dados'),'text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,'R'); break;
+    case 'ifm': {const g2=el('g',{transform:`rotate(${rot})`},grp); el('rect',{x:-13,y:-12,width:12,height:24,fill:'#fff',stroke:cor,'stroke-width':2.5,rx:2},g2);
+      el('rect',{x:-10,y:-8,width:6,height:11,fill:GC('dados')},g2); lab('IF '+p.c,0,-24); break;}
+    case 'ife': {const g2=el('g',{transform:`rotate(${rot})`},grp); el('rect',{x:-14,y:-10,width:14,height:20,fill:GC('dados'),rx:2},g2);
+      el('circle',{cx:-7,cy:-4,r:3,fill:'#fff'},g2); lab('IF',0,p.f==='+z'?22:-22,GC('dados')); break;}
+    case 'fech': el('rect',{x:-8,y:-8,width:16,height:16,fill:'#fff',stroke:GC('dados'),'stroke-width':2.5,rx:2},grp); el('path',{d:'M-4 4 L4 -4 M1 -4 H4 V-1',stroke:GC('dados'),'stroke-width':2,fill:'none'},grp);
+      lab('FE',0,-20,GC('dados')); break;
+    case 'cam': {const g2=el('g',{transform:`rotate(${rot})`},grp); el('rect',{x:-14,y:-7,width:16,height:14,fill:GC('dados'),rx:2},g2); el('path',{d:'M2 -4 L12 -9 L12 9 L2 4 Z',fill:GC('dados')},g2); break;}
+    case 'qdc': {const w=p.w*S; el('rect',{x:-OFF,y:-w/2,width:22,height:w,fill:'#1b2632'},grp); el('path',{d:`M${-OFF} ${-w/2} L${7-OFF+15} ${w/2}`,stroke:'#fff','stroke-width':1.5},grp); el('text',{x:-OFF,y:w/2+16,class:'lb',fill:'#1b2632'},grp,'QDC'); break;}
+    case 'qdt': {const w=p.w*S; el('rect',{x:-OFF,y:-w/2,width:18,height:w,fill:'#fff',stroke:GC('dados'),'stroke-width':2.5},grp); el('text',{x:20,y:0,class:'lb',fill:GC('dados'),'dominant-baseline':'central'},grp,'QDT'); break;}
+    case 'padrao': {const w=p.w*S; el('rect',{x:-w/2,y:-OFF-4,width:w,height:26,fill:'#1b2632'},grp); el('text',{x:0,y:-OFF+9,class:'lb',fill:'#fff','text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,'M');
+      el('text',{x:0,y:-OFF-22,class:'lb',fill:'#1b2632','text-anchor':'middle'},grp,'padrão CEMIG');
+      el('path',{d:'M44 -10 V6 M36 6 H52 M39 11 H49 M42 16 H46',stroke:'#1b2632','stroke-width':2.2,fill:'none'},grp); break;}
+    case 'cx': el('rect',{x:-9,y:-9,width:18,height:18,fill:'#fff',stroke:cor,'stroke-width':2.5},grp); el('circle',{r:3.5,fill:cor},grp); lab('espera '+p.c,0,-19,cor); break;
+    case 'res': el('rect',{x:-16,y:-16,width:32,height:32,fill:cor,rx:4},grp); el('text',{class:'lb',fill:'#fff','text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},grp,'26');
+      el('text',{x:0,y:30,class:'lb',fill:cor,'text-anchor':'middle'},grp,'reserva gourmet'); break;
+  }
+  grp.addEventListener('click',ev=>{ev.stopPropagation(); selPt(grp); showTip({p},ev);});
+}
+E.P.forEach(sym);
+
+/* ---------- camadas ---------- */
+const TOG=[
+  ['ilum','Iluminação',GC('ilum'),['ilum']],['tug','Tomadas',GC('tug'),['tug']],['tue','Chuveiros e aparelhos',GC('tue'),['tue']],
+  ['ac','Ar-condicionado',GC('ac'),['ac']],['cmd','Interruptores e sensores','#39424a',['cmd']],['dados','Rede, câmeras e interfone',GC('dados'),['dados']],
+  ['laje','Eletrodutos sobre a laje e no chão','var(--laje)',['laje']],['ramal','Ramais no entreforro','#9aa3ab',null],['movel','Móveis','#c3c9ce',['movel']]
+];
+const tgs=document.getElementById('tgs');
+TOG.forEach(([id,n,cor,ls])=>{
+  const b=document.createElement('button'); b.className='tg'; b.type='button'; b.setAttribute('aria-pressed','true');
+  b.innerHTML=`<i style="background:${cor}"></i><span>${n}</span>`; tgs.appendChild(b);
+  b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on);
+    if(ls) ls.forEach(l=>{parts[l].style.display=on?'':'none';}); else svg.classList.toggle('no-ramal',!on);});
+});
+
+/* ---------- legenda e comandos ---------- */
+const LEG=[
+  ['<rect x="-12" y="-12" width="24" height="24" fill="#fff" stroke="#3d444c" stroke-width="3"/><path d="M-12 -12L12 12M12 -12L-12 12" stroke="#3d444c" stroke-width="2"/>','Descida da laje e caixa central no entreforro'],
+  ['<rect x="-15" y="-15" width="30" height="30" fill="none" stroke="#3d444c" stroke-width="3" rx="2"/><circle r="9" fill="#fff" stroke="#e3a008" stroke-width="2.5"/><line x1="-9" x2="9" stroke="#e3a008" stroke-width="1.6"/>','Descida que chega na luz central do cômodo'],
+  ['<path d="M-30 0H30" stroke="#3d444c" stroke-width="6" stroke-dasharray="16 7"/>','Eletroduto sobre a laje'],
+  ['<path d="M-30 4Q0 -10 30 4" stroke="#2b7bd6" stroke-width="2.5" fill="none"/>','Ramal no entreforro (cor do grupo)'],
+  ['<path d="M-30 0H30" stroke="#9a6a3a" stroke-width="4" stroke-dasharray="12 7"/><rect x="18" y="-9" width="18" height="18" fill="#fff" stroke="#9a6a3a" stroke-width="3"/>','Enterrado, até uma caixa no chão'],
+  ['<path d="M-30 0H30" stroke="#111" stroke-width="4" stroke-dasharray="22 6 4 6"/>','Alimentador do padrão até o QDC'],
+  ['<circle r="15" fill="#fff" stroke="#e3a008" stroke-width="3"/><line x1="-15" x2="15" stroke="#e3a008" stroke-width="2"/>','Ponto de luz no teto (circuito / comando)'],
+  ['<circle r="9" fill="#fff" stroke="#e3a008" stroke-width="2.5"/><path d="M-6 -6L6 6M6 -6L-6 6" stroke="#e3a008" stroke-width="2"/>','Spot embutido'],
+  ['<circle r="12" fill="#fff" stroke="#e3a008" stroke-width="2.5"/><circle r="5" fill="#e3a008"/>','Pendente'],
+  ['<path d="M-28 0H28" stroke="#e3a008" stroke-width="6" stroke-dasharray="10 4"/>','Fita de LED'],
+  ['<path d="M-10 -11 A11 11 0 0 1 -10 11 Z" fill="#e3a008"/><path d="M3 -12 L11 -18 M3 12 L11 18" stroke="#e3a008" stroke-width="2"/>','Arandela de facho para cima e para baixo'],
+  ['<rect x="-10" y="-7" width="9" height="14" fill="#e3a008" rx="2"/><path d="M2 -4 L10 -9 M2 0 L12 0 M2 4 L10 9" stroke="#e3a008" stroke-width="2"/>','Balizador de parede'],
+  ['<circle r="10" fill="#fff" stroke="#e3a008" stroke-width="2.5"/><circle r="4.5" fill="#e3a008"/><circle cx="24" r="6" fill="#e3a008"/>','Embutido de solo · espeto de jardim'],
+  ['<path d="M-9 -11 L12 0 L-9 11 Z" fill="#fff" stroke="#2b7bd6" stroke-width="2.5"/>','Tomada baixa (0,30 m)'],
+  ['<path d="M-9 -11 L12 0 L-9 11 Z" fill="#fff" stroke="#2b7bd6" stroke-width="2.5"/><path d="M-9 0 L12 0 L-9 11 Z" fill="#2b7bd6"/>','Tomada média (0,75 a 1,45 m)'],
+  ['<path d="M-9 -11 L12 0 L-9 11 Z" fill="#2b7bd6" stroke="#2b7bd6" stroke-width="2.5"/>','Tomada alta (acima de 1,60 m)'],
+  ['<path d="M-9 -11 L12 0 L-9 11 Z" fill="#d2432c" stroke="#d2432c" stroke-width="2.5"/>','Tomada de uso específico (sigla do aparelho)'],
+  ['<circle r="13" fill="#fff" stroke="#d2432c" stroke-width="2.5"/><path d="M-9 -9 L9 9 M-9 0 L0 9 M0 -9 L9 0" stroke="#d2432c" stroke-width="1.8"/>','Chuveiro (2,20 m)'],
+  ['<rect x="-24" y="-7" width="48" height="14" fill="#fff" stroke="#12a094" stroke-width="2.5" rx="3"/>','Evaporadora do ar, com o ponto ao lado'],
+  ['<rect x="-20" y="-9" width="40" height="18" fill="#fff" stroke="#12a094" stroke-width="2.5" rx="3"/><circle r="6" fill="none" stroke="#12a094" stroke-width="2"/><path d="M-30 14H30" stroke="#12a094" stroke-width="2.5" stroke-dasharray="3 5"/>','Condensadora e interligação'],
+  ['<circle r="7" fill="#39424a"/><circle r="3" fill="#fff"/>','Interruptor (letras das teclas)'],
+  ['<circle r="11" fill="#fff" stroke="#39424a" stroke-width="2.5"/><text text-anchor="middle" dominant-baseline="central" font-size="12" font-family="IBM Plex Mono" fill="#39424a">S</text>','Sensor de presença · F: fotocélula'],
+  ['<rect x="-9" y="-9" width="18" height="18" fill="#fff" stroke="#7a5bd0" stroke-width="2.5" rx="2"/><rect x="12" y="-6" width="12" height="12" fill="#7a5bd0" rx="2"/>','Ponto de rede · câmera'],
+  ['<rect x="-22" y="-12" width="12" height="24" fill="#fff" stroke="#d2432c" stroke-width="2.5" rx="2"/><rect x="-19" y="-8" width="6" height="11" fill="#7a5bd0"/><rect x="4" y="-10" width="14" height="20" fill="#7a5bd0" rx="2"/><circle cx="11" cy="-4" r="3" fill="#fff"/>','Interfone: monitor (IF) e módulo do portão; FE: fechadura'],
+  ['<path d="M-30 0H30" stroke="#7a5bd0" stroke-width="2.8" stroke-dasharray="5 4"/>','Eletroduto seco do interfone (separado da energia)'],
+  ['<rect x="-6" y="-16" width="14" height="32" fill="#1b2632"/>','Quadro de distribuição (QDC)']
+];
+document.getElementById('leg').innerHTML=LEG.map(([s,t])=>`<svg viewBox="-34 -20 68 40" aria-hidden="true">${s}</svg><span>${t}</span>`).join('');
+document.getElementById('cmds').innerHTML=E.CMD.map(c=>`<b>${c.l}</b><span>${esc(c.n)}${c.paralelo?' <em>*</em>':''} <em>· circ. ${c.c}</em></span>`).join('');
+
+/* ---------- quadro de cargas ---------- */
+const Q=E.QUADRO, DRN={1:'DR 1',2:'DR 2',3:'DR 3',4:'DR 4'};
+const qt=document.getElementById('quadro');
+qt.innerHTML=`<thead><tr><th class="n">Nº</th><th>Circuito</th><th class="n">Tensão</th><th class="n">Pontos</th><th class="n">Potência</th><th class="n">Corrente</th><th class="n">Fio</th><th class="n">Disjuntor</th><th>Proteção</th><th>Fases</th></tr></thead>`+
+  '<tbody>'+Q.map(c=>`<tr data-c="${c.n}"><td class="n">${c.n}</td><td><span class="dot" style="background:${GC(c.g)}"></span>${esc(c.nome)}</td><td class="n">${c.v} V</td><td class="n">${c.pontos}</td>`+
+  `<td class="n">${br(c.va)} VA</td><td class="n">${br(c.i,1)} A</td><td class="n">${c.fio} mm²</td><td class="n">${c.dj} A${c.v===220?' bip.':''}</td><td>${c.dr?DRN[c.dr]+' 30 mA':'—'}</td><td>${c.fase.split('').join('+')}</td></tr>`).join('')+'</tbody>'+
+  `<tfoot><tr><td></td><td>Carga instalada</td><td></td><td class="n">${Q.reduce((s,c)=>s+c.pontos,0)}</td><td class="n">${br(Q.total)} VA</td><td colspan="5">fase A ${br(Q.porFase.A)} · B ${br(Q.porFase.B)} · C ${br(Q.porFase.C)} VA</td></tr></tfoot>`;
+document.getElementById('quadro-nota').textContent='DR 1: cozinha e serviço. DR 2: quartos e chuveiro da suíte. DR 3: sala, partes externas e chuveiro do banheiro. DR 4: só o cooktop. Os DRs são de 4 polos (o 4 é de 2), de 30 mA. Luzes de dentro e ares ficam fora do DR. No quadro ainda entram o disjuntor geral, o DPS e uns 4 espaços vagos. A carga instalada soma tudo ligado ao mesmo tempo, as reservas inclusive; a demanda de verdade é bem menor e é ela que define o padrão.';
+qt.querySelectorAll('tbody tr').forEach(tr=>tr.addEventListener('click',()=>{const n=+tr.dataset.c; hl(hlC===n?null:n); document.querySelector('.plan-card').scrollIntoView({behavior:'smooth',block:'start'});}));
+
+/* ---------- levantamento ---------- */
+const cnt=t=>E.P.filter(p=>p.t===t).length, sumLed=E.P.filter(p=>p.t==='led').reduce((s,p)=>s+p.m,0);
+const toms=E.P.filter(p=>p.t==='tom'), teclas=E.P.filter(p=>p.t==='int').reduce((s,p)=>s+p.k.length,0), M=E.METROS;
+const MAT=[
+  ['Descidas da laje com caixa central',M.descidas],['Caixas de passagem no chão',Object.keys(E.CHAO).length],
+  ['Eletroduto sobre a laje',br(M.laje)+' m'],['Ramais no entreforro',br(M.entreforro)+' m'],['Eletroduto nas paredes',br(M.parede)+' m'],
+  ['Enterrado e no piso',br(M.chao)+' m'],['Alimentador (padrão ao QDC)',br(M.alim)+' m'],
+  ['Spots embutidos',cnt('spot')],['Luminárias centrais e plafons',cnt('luz')],['Pendentes',cnt('pend')],['Fita de LED',br(sumLed,1)+' m'],
+  ['Arandelas',cnt('aran')],['Balizadores de parede',cnt('bali')],['Espetos de jardim',cnt('esp')],['Embutidos de solo',cnt('emb')],['Projetor com sensor',cnt('proj')],
+  ['Tomadas baixas',toms.filter(p=>p.y<=0.55).length],['Tomadas médias',toms.filter(p=>p.y>0.55&&p.y<=1.6).length],['Tomadas altas',toms.filter(p=>p.y>1.6).length],
+  ['Tomadas de uso específico',cnt('tue')],['Chuveiros',cnt('chu')],['Pontos de ar-condicionado',cnt('ac')],
+  ['Interruptores (placas · teclas)',cnt('int')+' · '+teclas],['Sensores de presença · fotocélula',cnt('sens')+' · '+cnt('foto')],
+  ['Pontos de rede · câmeras',cnt('dados')+' · '+cnt('cam')],
+  ['Interfone (monitor · módulo · fechadura)',cnt('ifm')+' · '+cnt('ife')+' · '+cnt('fech')],['Eletroduto seco do interfone',br(M.interfone)+' m']
+];
+document.getElementById('mat').innerHTML=MAT.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+
+/* ---------- destaque de circuito e ficha do ponto ---------- */
+let hlC=null;
+function hl(n){
+  hlC=n; svg.classList.toggle('hl',!!n);
+  svg.querySelectorAll('.el').forEach(e=>e.classList.toggle('on',!!n&&e.classList.contains('c'+n)));
+  if(n){svg.querySelectorAll('.desc').forEach(e=>e.classList.add('on')); svg.querySelectorAll('.lj').forEach(e=>e.classList.add('on'));}
+  qt.querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('on',+tr.dataset.c===n));
+  const b=document.getElementById('banner');
+  if(!n){b.hidden=true; return;}
+  const c=circ(n), q=Q.find(x=>x.n===n);
+  document.getElementById('banner-t').innerHTML=`<b>Circuito ${n}</b> · ${esc(c.nome)} · ${c.v} V · ${br(q.va)} VA · ${c.fio} mm² · ${c.dj} A`;
+  b.hidden=false;
+}
+document.getElementById('banner-x').addEventListener('click',()=>hl(null));
+const tip=document.getElementById('tip');
+let selG=null; function selPt(g){if(selG) selG.classList.remove('sel'); selG=g; if(g) g.classList.add('sel');}
+function showTip(o,ev){
+  let h='';
+  if(o.p){const p=o.p, c=p.c?circ(p.c):null;
+    const nm=p.nome||(p.t==='tom'?(p.y>1.6?'Tomada alta':p.y>0.55?'Tomada média':'Tomada baixa'):TIPO[p.t]);
+    const alt=p.t==='led'?'comprimento '+br(p.m,2)+' m':(p.y<0?'no chão':'altura '+br(p.y,2)+' m');
+    h=`<h3>${esc(nm)}</h3><div class="m">${esc(E.COMODOS[p.r].n)} · ${alt}${p.va&&p.t!=='int'?' · '+br(p.va)+(p.t==='ac'||p.t==='chu'||p.t==='tue'?' W':' VA'):''}${p.btu?' · '+p.btu+' BTU':''}${p.ip?' · à prova de tempo':''}</div>`;
+    if(p.k&&p.t!=='int') h+=`<div class="m">comando ${E.CMDBY[p.k].l}: ${esc(E.CMDBY[p.k].n)}${E.CMDBY[p.k].paralelo?' (em paralelo)':''}</div>`;
+    if(p.t==='int') h+=p.k.map(k=>`<div class="m">tecla ${E.CMDBY[k].l}: ${esc(E.CMDBY[k].n)} · circ. ${E.CMDBY[k].c}</div>`).join('');
+    const src=p.via?p.viaNome:p.src==='laje'?'desce da laje pela parede':E.CHAO[p.src]?'vem enterrado da '+E.CHAO[p.src].n.toLowerCase():E.COMODOS[p.src||p.r]&&E.COMODOS[p.src||p.r].c?'sai da caixa central '+(p.src&&p.src!==p.r?'da '+E.COMODOS[p.src].n.toLowerCase():'do cômodo'):'';
+    if(src) h+=`<div class="m">${src}</div>`;
+    if(p.t==='int') p.circs.forEach(n=>{const cc=circ(n); h+=`<div class="c"><i style="background:${GC(cc.g)}"></i><span>Circuito ${n} · ${esc(cc.nome)}</span></div>`;});
+    else if(c) h+=`<div class="c"><i style="background:${GC(c.g)}"></i><span>Circuito ${c.n} · ${esc(c.nome)}</span></div><button class="chip" data-hl="${c.n}">Ver o circuito</button>`;
+  } else if(o.desc){const c=E.COMODOS[o.desc]; h=`<h3>Descida · ${esc(c.n)}</h3><div class="m">passagem na laje e caixa central ${c.madeira?'sobre o forro de madeira':'no entreforro, a '+br(c.g+0.10,2)+' m'}</div><div class="m">${E.P.filter(p=>(p.src||p.r)===o.desc&&E.ramal(p)).length} pontos saem daqui</div>`;}
+  else if(o.chao){const c=E.CHAO[o.chao]; h=`<h3>${esc(c.n)}</h3><div class="m">${o.chao==='IL'?'eletroduto pelo contrapiso, da parede até a ilha':'caixa de alvenaria no chão, com tampa'}</div><div class="m">${E.P.filter(p=>p.src===o.chao).length} pontos saem daqui</div>`;}
+  else if(o.cond){const c=circ(o.c); h=`<h3>${esc(o.nome)}</h3><div class="m">${esc(o.onde)}</div><div class="c"><i style="background:${GC('ac')}"></i><span>Circuito ${c.n} · ${esc(c.nome)}</span></div><button class="chip" data-hl="${c.n}">Ver o circuito</button>`;}
+  tip.innerHTML=h; tip.hidden=false;
+  const r=tip.parentElement.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight;
+  let x=ev.clientX-r.left+14, y=ev.clientY-r.top+14;
+  if(x+tw>r.width-8) x=ev.clientX-r.left-tw-14; if(y+th>r.height-8) y=Math.max(54,ev.clientY-r.top-th-14);
+  tip.style.left=Math.max(8,x)+'px'; tip.style.top=Math.max(54,y)+'px';
+  const b=tip.querySelector('[data-hl]'); if(b) b.addEventListener('click',()=>{hl(+b.dataset.hl); tip.hidden=true;});
+}
+svg.addEventListener('click',()=>{tip.hidden=true; selPt(null);});
+
+/* ---------- enquadramento, zoom e arrasto ---------- */
+const VIEWS={casa:[40,-560,1300,3700],quartos:[560,20,580,2140],social:[60,1060,620,1440],frente:[40,2050,1300,1180],fundos:[40,-560,1300,1720]};
+let vb=VIEWS.casa.slice();
+const apply=()=>svg.setAttribute('viewBox',vb.map(f1).join(' '));
+function setView(k){vb=VIEWS[k].slice(); apply(); document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k));}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function toSvg(cx,cy){const r=svg.getBoundingClientRect(), s=Math.max(vb[2]/r.width,vb[3]/r.height), ox=(r.width*s-vb[2])/2, oy=(r.height*s-vb[3])/2;
+  return [vb[0]-ox+(cx-r.left)*s, vb[1]-oy+(cy-r.top)*s, s];}
+function zoomAt(cx,cy,k){const [x,y]=toSvg(cx,cy); vb=[x-(x-vb[0])*k,y-(y-vb[1])*k,vb[2]*k,vb[3]*k]; apply(); document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false'));}
+svg.addEventListener('wheel',e=>{e.preventDefault(); zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*0.0015));},{passive:false});
+const mid=()=>{const r=svg.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2];};
+document.getElementById('z-in').addEventListener('click',()=>zoomAt(...mid(),0.7));
+document.getElementById('z-out').addEventListener('click',()=>zoomAt(...mid(),1/0.7));
+const ptrs=new Map(); let last=null, moved=0;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]); moved=0; last=null; if(ptrs.size===1) svg.classList.add('drag');});
+svg.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)) return; const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===1){const [,,s]=toSvg(e.clientX,e.clientY), dx=e.clientX-prev[0], dy=e.clientY-prev[1]; moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>4){if(!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); vb[0]-=dx*s; vb[1]-=dy*s; apply();}}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(last) zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,last/d); last=d; moved=99;}
+});
+const up=e=>{ptrs.delete(e.pointerId); if(ptrs.size<2) last=null; if(!ptrs.size) svg.classList.remove('drag');};
+['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,up));
+svg.addEventListener('click',e=>{if(moved>4) e.stopPropagation();},true);
+document.getElementById('b-print').addEventListener('click',()=>{setView('casa'); setTimeout(()=>print(),50);});
+// o endereço pode trazer um enquadramento: #quartos, #frente... ou #v=x,y,largura,altura (px da prancha)
+const H0=location.hash.slice(1);
+if(VIEWS[H0]) setView(H0); else if(/^v=/.test(H0)){const v=H0.slice(2).split(',').map(Number); if(v.length===4&&v.every(isFinite)){vb=v; apply();}} else setView('casa');
+
+/* ---------- corte esquemático ---------- */
+const C=document.getElementById('corte');
+C.innerHTML=`
+<defs><pattern id="conc" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c9ced3"/><circle cx="2" cy="3" r="1" fill="#a9b0b7"/><circle cx="6" cy="6" r=".8" fill="#a9b0b7"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d444c"/></marker></defs>
+<path d="M20 52 L880 30" stroke="#9aa3ab" stroke-width="3" stroke-dasharray="10 6" fill="none"/><text x="740" y="26" font-size="13" fill="#7d8790" font-family="IBM Plex Mono">telhado</text>
+<rect x="20" y="96" width="860" height="26" fill="url(#conc)" stroke="#8b96a1"/>
+<text x="770" y="114" font-size="13" fill="#4b5561" font-family="IBM Plex Mono">laje</text>
+<rect x="40" y="122" width="22" height="288" fill="#d8dcdf" stroke="#8b96a1"/><rect x="838" y="122" width="22" height="288" fill="#d8dcdf" stroke="#8b96a1"/>
+<rect x="62" y="176" width="776" height="7" fill="#f3f2ef" stroke="#8b96a1"/>
+<text x="74" y="170" font-size="12.5" fill="#5b6977" font-family="IBM Plex Mono">gesso</text>
+<text x="210" y="148" font-size="12.5" fill="#5b6977" font-family="IBM Plex Mono">entreforro ≈ 20 cm</text>
+<rect x="20" y="410" width="860" height="10" fill="#b9bfc4"/>
+<path d="M30 84 H450" stroke="#3d444c" stroke-width="7" stroke-dasharray="16 7" fill="none"/>
+<path d="M450 84 V148" stroke="#3d444c" stroke-width="7" fill="none" marker-end="url(#ar)"/>
+<rect x="436" y="150" width="28" height="22" fill="#fff" stroke="#3d444c" stroke-width="3"/>
+<path d="M436 150 L464 172 M464 150 L436 172" stroke="#3d444c" stroke-width="1.6"/>
+<path d="M436 160 C360 140 160 168 51 150" stroke="#2b7bd6" stroke-width="3" fill="none"/>
+<path d="M464 160 C560 140 760 168 849 150" stroke="#12a094" stroke-width="3" fill="none"/>
+<path d="M440 172 C410 178 330 172 300 176" stroke="#e3a008" stroke-width="3" fill="none"/>
+<path d="M51 150 V330" stroke="#2b7bd6" stroke-width="3" stroke-dasharray="7 4"/><path d="M51 150 V318" stroke="none"/>
+<path d="M849 150 V214" stroke="#12a094" stroke-width="3" stroke-dasharray="7 4"/>
+<circle cx="51" cy="150" r="5" fill="#fff" stroke="#2b7bd6" stroke-width="2.5"/><circle cx="849" cy="150" r="5" fill="#fff" stroke="#12a094" stroke-width="2.5"/>
+<rect x="290" y="183" width="20" height="6" fill="#e3a008"/><path d="M300 189 L280 230 M300 189 L320 230" stroke="#e3a008" stroke-opacity=".5" stroke-width="2"/>
+<rect x="64" y="300" width="10" height="16" fill="#39424a" rx="2"/><rect x="64" y="384" width="10" height="14" fill="#2b7bd6" rx="2"/>
+<path d="M51 330 V392" stroke="#2b7bd6" stroke-width="3" stroke-dasharray="7 4"/>
+<rect x="700" y="206" width="138" height="38" fill="#fff" stroke="#12a094" stroke-width="2.5" rx="6"/><text x="769" y="230" text-anchor="middle" font-size="12.5" fill="#12a094" font-family="IBM Plex Mono">evaporadora</text>
+<rect x="826" y="214" width="10" height="14" fill="#12a094" rx="2"/>
+<g font-family="IBM Plex Sans" font-size="13" fill="#1b2632">
+<circle cx="120" cy="66" r="13" fill="#c1402c"/><text x="120" y="70.5" text-anchor="middle" fill="#fff" font-weight="600">1</text><text x="140" y="71">do quadro, por cima da laje</text>
+<circle cx="485" cy="118" r="13" fill="#c1402c"/><text x="485" y="122.5" text-anchor="middle" fill="#fff" font-weight="600">2</text>
+<circle cx="485" cy="196" r="13" fill="#c1402c"/><text x="485" y="200.5" text-anchor="middle" fill="#fff" font-weight="600">3</text><text x="505" y="201">caixa central</text>
+<circle cx="600" cy="140" r="13" fill="#c1402c"/><text x="600" y="144.5" text-anchor="middle" fill="#fff" font-weight="600">4</text>
+<circle cx="100" cy="245" r="13" fill="#c1402c"/><text x="100" y="249.5" text-anchor="middle" fill="#fff" font-weight="600">5</text><text x="120" y="250">eletroduto na parede, ponta no entreforro</text>
+<text x="84" y="312">interruptor 1,10 m</text><text x="84" y="395">tomada 0,30 m</text><text x="560" y="264">ar a 2,40 m · ponto ao lado</text><text x="318" y="210" fill="#8a6400">spot no gesso</text>
+</g>`;
+})();
+</script>
+</body>
+</html>

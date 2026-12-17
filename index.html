@@ -228,6 +228,36 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
   .chip{padding:0 7px}
   .snote.lgonly{display:block}
 }
+
+/* legenda da camada Elétrica: no celular fica embaixo, como o cartão do sol (um de cada vez); na tela grande, na coluna da esquerda */
+.eleg{position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left,0px));right:calc(max(14px,env(safe-area-inset-right,0px)) + 108px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-width:380px;border-radius:16px;padding:6px 6px 10px 8px;display:flex;flex-direction:column;gap:4px}
+.eleg.closed{padding-bottom:6px}
+.eleg .tog svg{transform:rotate(180deg)}
+.eleg .tog[aria-expanded="false"] svg{transform:none}
+.solar:not([hidden])~.eleg{display:none}
+.eleg .cbody{display:flex;flex-direction:column;gap:6px;padding:0 6px 0 6px}
+.ekey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:11.5px;line-height:1.3}
+.ekey li{display:flex;align-items:center;gap:6px;min-width:0}
+.ekey i{flex:none;width:10px;height:10px;border-radius:50%}
+.ekey i.ln{width:14px;height:4px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.eleg .snote{margin:0}
+.elink{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);text-decoration:none}
+.elink svg{width:14px;height:14px}
+.elink:hover{text-decoration:underline}
+@media (max-width:420px){.eleg .snote{display:none}}
+@media (max-height:480px) and (orientation:landscape){
+  .eleg{right:calc(max(14px,env(safe-area-inset-right,0px)) + 196px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .eleg .snote{display:none}
+}
+@media (min-width:900px) and (min-height:560px){
+  .eleg{position:static;inset:auto;max-width:none;padding:8px 12px 12px;gap:6px}
+  .eleg.closed{padding-bottom:8px}
+  .eleg .tog svg{transform:none}
+  .eleg .tog[aria-expanded="false"] svg{transform:rotate(180deg)}
+  .solar:not([hidden])~.eleg{display:flex}
+  .eleg .cbody{padding:0}
+}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
 </head>
@@ -272,6 +302,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
     <button class="btn" id="b-canil" data-layer="canil" aria-label="Canil com portão para fora" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V11l8-6 8 6v10M9 21v-4a3 3 0 0 1 6 0v4"/></svg><span>Canil</span></button>
     <div class="glabel sep">Lote real</div>
     <button class="btn" id="b-sol" data-layer="sol" aria-label="Sol e vento do lote, com data e hora" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Sol e vento</span></button>
+    <div class="glabel sep">Projetos</div>
+    <button class="btn" id="b-eletrica" data-layer="eletrica" aria-label="Projeto elétrico: eletrodutos sobre a laje, descidas e pontos" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg><span>Elétrica</span></button>
     </div>
   </div>
   <div class="info" aria-live="polite">
@@ -301,6 +333,23 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
       </div>
     </div>
   </section>
+  <section class="eleg glass card" id="eleg" data-card="ele" data-title="Elétrica" aria-label="Legenda do projeto elétrico" hidden>
+    <div class="chead"><span class="ctitle">Elétrica</span><button class="tog" aria-expanded="true" aria-controls="eleg-body" aria-label="Recolher Elétrica"><svg class="i ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
+    <div class="cbody" id="eleg-body">
+      <ul class="ekey">
+        <li><i style="background:#e3a008"></i>Iluminação</li>
+        <li><i style="background:#2b7bd6"></i>Tomadas</li>
+        <li><i style="background:#d2432c"></i>Chuveiros e aparelhos</li>
+        <li><i style="background:#12a094"></i>Ar-condicionado</li>
+        <li><i style="background:#39424a"></i>Interruptores</li>
+        <li><i style="background:#7a5bd0"></i>Rede, câmeras e interfone</li>
+        <li><i class="ln" style="background:#2f363d"></i>Sobre a laje</li>
+        <li><i class="ln" style="background:#8a5a2b"></i>Enterrado</li>
+      </ul>
+      <p class="snote">Os fios correm sobre a laje, descem no centro de cada cômodo e seguem por cima do gesso até as luzes e as paredes. Toque num ponto para ver o circuito.</p>
+      <a class="elink" href="eletrica.html">Planta elétrica e quadro de cargas <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </section>
 </div>
 
 <div class="joy glass" id="joy" tabindex="0" role="application" aria-label="Manete: arraste para girar a câmera em volta da casa.">
@@ -311,6 +360,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="eletrica.js"></script>
 <script>
 (function(){
 /* ---------- Coordenadas lidas da planta baixa (px na prancha, 118,5 px = 1 m) ---------- */
@@ -586,9 +636,10 @@ function buildWalls(cap){
 
 /* cobertura: lajes, platibandas 0,80 m, forro de madeira, caixa d'água */
 const roof=new THREE.Group(); scene.add(roof);
+const telhas=[]; // cobertura sobre a laje: some com a camada Elétrica, que mostra os eletrodutos apoiados na laje
 [[583,58,1094,2113,H,'band'],[583,2113,1272,2723,H,'band'],[425,2428,583,2723,H,'band'],[90,1093,600,1653,H,'band'],[90,1653,600,2428,HS,'volume']].forEach(([x1,z1,x2,z2,h,mk])=>{
   box(X(x1),X(x2),h,h+0.1,Z(z1),Z(z2),M[mk],roof,true);
-  box(X(x1)+0.15,X(x2)-0.15,h+0.1,h+0.16,Z(z1)+0.15,Z(z2)-0.15,M.roof,roof);
+  telhas.push(box(X(x1)+0.15,X(x2)-0.15,h+0.1,h+0.16,Z(z1)+0.15,Z(z2)-0.15,M.roof,roof));
 });
 const PAR=[
   [583,58,1094,75,H,'band'],[1077,58,1094,2113,H,'band'],[583,58,600,1093,H,'band'],
@@ -1110,6 +1161,226 @@ function dog(x,z,s,rot,col){ // cão estilizado com a cabeça para +x; s = altur
 }
 fg=furn;
 
+/* ---------- Camada Elétrica: os dados vêm de eletrica.js, os mesmos da planta elétrica (eletrica.html) ---------- */
+// a energia sobe do quadro pelo centro do hall, corre sobre a laje, desce no centro de cada cômodo numa caixa acima do gesso
+// e dali segue pelo entreforro até as luzes e até a ponta dos eletrodutos das paredes
+const ELE=window.ELETRICA;
+const ele=new THREE.Group(); ele.visible=false; scene.add(ele);
+const eleHits=[], elePts=[], eleBase=[]; let eleSel=null;
+const UP=new THREE.Vector3(0,1,0), V3=q=>new THREE.Vector3(X(q[0]),q[2],Z(q[1]));
+const circOf=n=>ELE.CIRC[n-1], gcor=g=>ELE.GRUPOS[g].cor;
+const corDe=p=>{if(p.t==='int'||p.t==='sens'||p.t==='foto') return '#39424a'; if(p.c) return gcor(circOf(p.c).g); if(p.t==='res'||p.t==='cx') return gcor('res'); return gcor('dados');};
+const TIPO={luz:'Ponto de luz no teto',spot:'Spot embutido no gesso',pend:'Pendente',led:'Fita de LED',aran:'Arandela de facho duplo',bali:'Balizador',
+  esp:'Espeto de jardim',emb:'Embutido de solo',proj:'Projetor de LED',int:'Interruptor',sens:'Sensor de presença',foto:'Fotocélula',tom:'Tomada',
+  tue:'Tomada de uso específico',ac:'Ar-condicionado',chu:'Chuveiro',dados:'Ponto de rede',cam:'Câmera',qdc:'Quadro de distribuição',
+  qdt:'Quadro de rede',padrao:'Padrão de entrada',cx:'Espera',res:'Reserva',ifm:'Monitor do interfone',ife:'Módulo externo do interfone',fech:'Fechadura elétrica'};
+function eMat(cor,o){ // transparente desde o início: o destaque de um circuito apaga os outros mudando só a opacidade
+  o=o||{}; const side=o.side||THREE.FrontSide;
+  const m=o.basic?new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:o.op||1,depthWrite:!o.op,side})
+    :new THREE.MeshStandardMaterial({color:cor,roughness:.55,transparent:true,side});
+  m.userData={o:m.opacity,dw:m.depthWrite}; return m;
+}
+function cylGeo(a,b,r,seg){ // tubo reto de a até b (m)
+  const d=new THREE.Vector3().subVectors(b,a), l=d.length(); if(l<1e-4) return null;
+  const g=new THREE.CylinderGeometry(r,r,l,seg||6,1,true);
+  g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(UP,d.normalize()),new THREE.Vector3(1,1,1)));
+  return g;
+}
+function tuboGeo(pts,r,seg){ // tubos de uma polilinha, com uma esfera em cada dobra
+  const gs=[]; for(let i=0;i<pts.length-1;i++){gs.push(cylGeo(pts[i],pts[i+1],r,seg)); if(i){const s=new THREE.SphereGeometry(r,seg||6,4); s.translate(pts[i].x,pts[i].y,pts[i].z); gs.push(s);}}
+  return gs;
+}
+function juntar(list){ // várias geometrias (posição e normal) numa só, para desenhar de uma vez
+  const gs=list.filter(Boolean).map(g=>g.index?g.toNonIndexed():g); let n=0; gs.forEach(g=>{n+=g.attributes.position.count;});
+  const pos=new Float32Array(n*3), nor=new Float32Array(n*3); let o=0;
+  gs.forEach(g=>{pos.set(g.attributes.position.array,o*3); nor.set(g.attributes.normal.array,o*3); o+=g.attributes.position.count;});
+  const out=new THREE.BufferGeometry(); out.setAttribute('position',new THREE.BufferAttribute(pos,3)); out.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+  return out;
+}
+const BASE_R=[[583,58,1094,2113],[90,1093,600,2428],[583,2113,1272,2723],[425,2428,583,2723]];
+function chaoY(x,z){ // piso por onde passa a rota enterrada, que fica desenhada rente a ele: casa, entradas da frente ou gramado
+  const px=PX(x), pz=PZ(z);
+  if(BASE_R.some(r=>px>=r[0]&&px<=r[2]&&pz>=r[1]&&pz<=r[3])) return 0.03;
+  if(z>=Z(2723)&&z<=FRONT&&((x>=X(600)&&x<=X(1255))||Math.abs(x-X(504))<=0.5)) return -0.02;
+  return -0.155;
+}
+function caminho(pl){ // polilinha [px,px,m] em pontos 3D; abaixo de zero é enterrado e vai rente ao chão
+  const pts=[], push=v=>{const l=pts[pts.length-1]; if(!l||l.distanceToSquared(v)>1e-6) pts.push(v);};
+  const solo=v=>{v.y=chaoY(v.x,v.z)+0.025; return v;};
+  pl.forEach((q,i)=>{
+    const v=V3(q); if(q[2]<0) solo(v);
+    if(i&&q[2]<0&&pl[i-1][2]<0){const A=pts[pts.length-1], n=Math.ceil(A.distanceTo(v)/0.3); for(let k=1;k<n;k++) push(solo(A.clone().lerp(v,k/n)));}
+    push(v);
+  });
+  return pts;
+}
+const hitMat=new THREE.MeshBasicMaterial({visible:false});
+function alvo(sel,pos,r){const h=new THREE.Mesh(new THREE.SphereGeometry(r||0.14,8,6),hitMat); h.position.copy(pos); h.userData.ele=sel; ele.add(h); eleHits.push(h); return h;}
+
+/* distribuição geral: eletrodutos sobre a laje, descidas, alimentador, rotas enterradas e reserva da área gourmet */
+{
+  const base=(cor,r,pls)=>{const m=eMat(cor); eleBase.push(m); ele.add(new THREE.Mesh(juntar(pls.flatMap(pl=>tuboGeo(caminho(pl),r,8))),m));};
+  const desc=[], cxs=[];
+  Object.entries(ELE.COMODOS).forEach(([k,c])=>{ if(!c.c) return;
+    const yb=ELE.yBox(k); desc.push([[c.c[0],c.c[1],c.alta?ELE.LYS:ELE.LY],[c.c[0],c.c[1],yb]]);
+    const g=new THREE.BoxGeometry(0.13,0.06,0.13); g.translate(X(c.c[0]),yb,Z(c.c[1])); cxs.push(g);
+    alvo({desc:k},new THREE.Vector3(X(c.c[0]),yb,Z(c.c[1])),0.16);
+  });
+  base('#2f363d',0.03,ELE.REDE.concat(desc,[ELE.QDC_SUB]));
+  {const m=eMat('#2c3238'); eleBase.push(m); ele.add(new THREE.Mesh(juntar(cxs),m));}
+  base('#111417',0.03,[ELE.ALIM]);
+  base('#8a5a2b',0.02,Object.values(ELE.CHAO).map(c=>c.via.concat([[c.c[0],c.c[1],-0.06]])));
+  base(gcor('res'),0.02,[ELE.ESPERA_GOURMET]);
+  // caixas de passagem no chão, com tampa
+  const lid=eMat('#8a5a2b'), con=eMat('#9d9a93'); eleBase.push(lid,con);
+  Object.entries(ELE.CHAO).forEach(([k,c])=>{
+    const x=X(c.c[0]), z=Z(c.c[1]), y=chaoY(x,z), s=k==='IL'?0.1:0.34;
+    box(x-s/2,x+s/2,y-0.1,y+0.02,z-s/2,z+s/2,con,ele); box(x-s/2+0.03,x+s/2-0.03,y+0.02,y+0.03,z-s/2+0.03,z+s/2-0.03,lid,ele);
+    alvo({chao:k},new THREE.Vector3(x,y+0.05,z),0.2);
+  });
+  // ponta da espera da área gourmet: um toco de eletroduto tampado
+  const e=ELE.ESPERA_GOURMET[1], ex=X(e[0]), ez=Z(e[1]), ey=chaoY(ex,ez);
+  const toco=eMat(gcor('res')); eleBase.push(toco);
+  ele.add(new THREE.Mesh(juntar([cylGeo(new THREE.Vector3(ex,ey,ez),new THREE.Vector3(ex,ey+0.45,ez),0.03,10)]),toco));
+  box(ex-0.045,ex+0.045,ey+0.45,ey+0.5,ez-0.045,ez+0.045,toco,ele);
+  // gesso rebaixado (e forro de madeira na frente): véu claro com contorno na altura do forro
+  const veu=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide});
+  const veuM=new THREE.MeshBasicMaterial({color:0x8d5a32,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+  const borda=new THREE.LineBasicMaterial({color:0x8b96a0,transparent:true,opacity:.7});
+  Object.values(ELE.COMODOS).forEach(c=>{ if(!c.r) return;
+    const [x1,z1,x2,z2]=c.r.map((v,i)=>i%2?Z(v):X(v));
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),c.madeira?veuM:veu); pl.rotation.x=-Math.PI/2; pl.position.set((x1+x2)/2,c.g,(z1+z2)/2); pl.renderOrder=-1; ele.add(pl);
+    ele.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[x1,z1],[x2,z1],[x2,z2],[x1,z2]].map(([x,z])=>new THREE.Vector3(x,c.g,z))),borda));
+  });
+}
+
+/* pontos: cada um com o ramal desde a caixa, as peças e um alvo de toque; materiais próprios para o destaque */
+function buildPonto(p){
+  const g=new THREE.Group(), mats=[], cor=corDe(p), fx=p.f?ELE.FACE[p.f]:null, x=X(p.x), z=Z(p.z), y=p.y;
+  const mat=(c,o)=>{const m=eMat(c,o); mats.push(m); return m;};
+  const body=mat(cor), lamp=mat('#fff1c2',{basic:true}), dark=mat('#2a2c2f');
+  let core=null;
+  const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); g.add(o); if(!core) core=o; return o;};
+  const presa=(f,xx,zz,w,h,t,m,yc,out)=>{const [nx,nz]=ELE.FACE[f], d=(out||0)+t/2; return add(new THREE.BoxGeometry(nx?t:w,h,nz?t:w),m,xx+nx*d,yc,zz+nz*d);};
+  const parede=(w,h,t,m,yc,out)=>presa(p.f,x,z,w,h,t,m,yc,out);
+  const disco=(r,h,m,yy,xx,zz)=>add(new THREE.CylinderGeometry(r,r,h,20),m,xx===undefined?x:xx,yy,zz===undefined?z:zz);
+  const facho=(yy,up,h,r,op,xx,zz)=>{const c=new THREE.ConeGeometry(r,h,20,1,true); if(up) c.rotateX(Math.PI);
+    add(c,mat('#ffd257',{basic:true,op,side:THREE.DoubleSide}),xx===undefined?x:xx,up?yy+h/2:yy-h/2,zz===undefined?z:zz);};
+  const fora=k=>[x+(fx?fx[0]*k:0),z+(fx?fx[1]*k:0)];
+  const ledM=mat('#ffd257',{basic:true});
+  switch(p.t){
+    case 'spot': disco(0.055,0.012,body,y-0.006); disco(0.04,0.012,lamp,y-0.009); break;
+    case 'luz': disco(0.17,0.02,body,y-0.01); disco(0.14,0.02,lamp,y-0.016); break;
+    case 'pend':
+      disco(0.05,0.02,body,y-0.01);
+      if(!p.existe){add(new THREE.CylinderGeometry(0.005,0.005,y-p.yb,6),dark,x,(y+p.yb)/2,z);
+        add(new THREE.SphereGeometry(0.1,18,10,0,Math.PI*2,0,Math.PI/2),mat(cor,{side:THREE.DoubleSide}),x,p.yb,z); disco(0.07,0.01,lamp,p.yb+0.01);}
+      break;
+    case 'led': {
+      const fr=p.r==='FR', yy=fr?0.04:(y===ELE.COMODOS[p.r].g?y-0.008:y);
+      const x1=Math.min(x,X(p.x2)), x2=Math.max(x,X(p.x2)), z1=Math.min(z,Z(p.z2)), z2=Math.max(z,Z(p.z2));
+      add(new THREE.BoxGeometry(Math.max(0.025,x2-x1),0.014,Math.max(0.025,z2-z1)),ledM,(x1+x2)/2,yy,(z1+z2)/2);
+      if(fr){ // pisante flutuante de concreto, com o LED sob a borda virada para a rua e o brilho no caminho
+        box(x1,x2,0.05,0.1,z-0.55,z+0.02,M.pis,g);
+        const gl=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,0.34),mat('#ffd257',{basic:true,op:.42,side:THREE.DoubleSide})); gl.rotation.x=-Math.PI/2; gl.position.set((x1+x2)/2,-0.012,z+0.06); g.add(gl);
+      }
+      break;}
+    case 'aran': {
+      parede(0.07,0.22,0.08,dark,y); parede(0.05,0.012,0.085,lamp,y+0.105); parede(0.05,0.012,0.085,lamp,y-0.105);
+      const [ox,oz]=fora(0.08); facho(y+0.11,true,0.75,0.22,.2,ox,oz); facho(y-0.11,false,0.75,0.22,.2,ox,oz); break;}
+    case 'bali': {parede(0.13,0.07,0.025,dark,y); parede(0.1,0.018,0.028,lamp,y-0.016); const [ox,oz]=fora(0.12); facho(y-0.04,false,0.26,0.2,.14,ox,oz); break;}
+    case 'esp': {const b=chaoY(x,z); add(new THREE.CylinderGeometry(0.035,0.03,0.1,14),dark,x,y+0.05,z); disco(0.028,0.012,lamp,y+0.105);
+      add(new THREE.CylinderGeometry(0.008,0.008,y-b,6),dark,x,(y+b)/2,z); facho(y+0.11,true,0.9,0.3,.13); break;}
+    case 'emb': {const b=chaoY(x,z), alto=/fachada/.test(p.nome||''); disco(0.065,0.01,dark,b+0.006); disco(0.045,0.01,lamp,b+0.009);
+      facho(b+0.01,true,alto?2.2:0.5,alto?0.32:0.12,alto?.12:.16); break;}
+    case 'proj': {parede(0.22,0.16,0.09,dark,y); parede(0.18,0.11,0.092,lamp,y-0.005); const [ox,oz]=fora(0.6); facho(y-0.1,false,1.6,0.75,.09,ox,oz); break;}
+    case 'int': parede(0.08,0.12,0.012,body,y); break;
+    case 'sens': if(fx) parede(0.07,0.07,0.045,body,y); else add(new THREE.SphereGeometry(0.05,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),body,x,y,z); break;
+    case 'foto': disco(0.03,0.08,body,y+0.04); break;
+    case 'tom': if(fx) parede(p.ip?0.1:0.08,p.ip?0.14:0.12,p.ip?0.035:0.014,body,y); else add(new THREE.BoxGeometry(0.08,0.15,0.08),body,x,y+0.075,z); break;
+    case 'tue': if(fx) parede(0.1,0.1,0.016,body,y); else add(new THREE.BoxGeometry(0.1,0.1,0.1),body,x,y,z); break;
+    case 'dados': parede(0.08,0.12,0.014,body,y); break;
+    case 'cam': parede(0.07,0.07,0.16,body,y); break;
+    case 'ifm': parede(0.14,0.21,0.03,mat('#f4f4f2'),y); parede(0.11,0.075,0.032,mat('#1d2329'),y+0.04); parede(0.1,0.012,0.032,body,y-0.08); break;
+    case 'ife': parede(0.11,0.2,0.04,mat('#2a2c2f'),y); parede(0.035,0.035,0.046,mat('#6f8fb3'),y+0.05); parede(0.08,0.014,0.044,body,y-0.06); break;
+    case 'fech': parede(0.04,0.16,0.035,mat('#3a3d42'),y); parede(0.042,0.03,0.037,body,y+0.04); break;
+    case 'cx': parede(0.1,0.1,0.06,body,y); break;
+    case 'chu': {parede(0.025,0.025,0.3,mat('#b9bdc1'),y); const [ox,oz]=fora(0.3); disco(0.09,0.03,body,y-0.03,ox,oz); break;}
+    case 'qdc': case 'qdt': parede(p.w,p.h,0.1,mat(p.t==='qdc'?'#1b2632':'#3d3357'),y+p.h/2); parede(p.w-0.05,p.h-0.05,0.102,mat(p.t==='qdc'?'#46525d':'#5d5180'),y+p.h/2); break;
+    case 'padrao': parede(p.w,p.h,0.18,mat('#9aa3ab'),y+p.h/2); parede(0.24,0.24,0.183,mat('#22282e'),y+p.h*0.64); break;
+    case 'res': {const b=chaoY(x,z), t=new THREE.TorusGeometry(0.11,0.022,8,28); t.rotateX(Math.PI/2); add(t,body,x,b+0.06,z); break;}
+    case 'ac': {
+      const w=p.w||0.85; parede(w,0.3,0.22,mat('#eef2f1'),y+0.15); parede(w*0.92,0.035,0.224,body,y+0.04);
+      const c=ELE.COND[p.cond]; if(!c) break;
+      const caixa=mat('#e3e7e8'), helice=mat('#5b646c');
+      if(c.laje){
+        const cx=X(c.x), cz=Z(c.z); add(new THREE.BoxGeometry(0.82,0.6,0.32),caixa,cx,c.y+0.3,cz);
+        const f=new THREE.CylinderGeometry(0.19,0.19,0.01,24); f.rotateX(Math.PI/2); add(f,helice,cx,c.y+0.3,cz-0.165);
+        g.add(new THREE.Mesh(juntar(tuboGeo(caminho(c.via),0.016,8)),mat(gcor('ac')))); // interligação até a condensadora
+        alvo(p,new THREE.Vector3(cx,c.y+0.3,cz),0.4);
+      } else {
+        const u=presa(c.f,X(c.x),Z(c.z),0.78,0.55,0.28,caixa,c.y+0.275,0.06), [nx,nz]=ELE.FACE[c.f];
+        const f=new THREE.CylinderGeometry(0.19,0.19,0.01,24); if(nx) f.rotateZ(Math.PI/2); else f.rotateX(Math.PI/2);
+        add(f,helice,u.position.x+nx*0.145,c.y+0.275,u.position.z+nz*0.145);
+        alvo(p,u.position,0.4);
+      }
+      break;}
+  }
+  // ramal desde a caixa (no entreforro, na laje ou enterrada); nas paredes, desenhado rente à face
+  const r=ELE.ramal(p);
+  if(r){
+    let pts=caminho(r);
+    if(fx) pts=pts.map((v,i)=>i>=pts.length-2?v.clone().add(new THREE.Vector3(fx[0]*0.02,0,fx[1]*0.02)):v);
+    g.add(new THREE.Mesh(juntar(tuboGeo(pts,0.011,6)),mat(cor)));
+  }
+  g.userData.p=p; ele.add(g);
+  const big=p.t==='qdc'||p.t==='padrao'||p.t==='ac'||p.t==='qdt';
+  if(core) alvo(p,core.position,big?0.4:0.15);
+  elePts.push({p,mats});
+}
+ELE.P.forEach(buildPonto);
+
+/* destaque: tocar num ponto mostra o circuito dele (ou, num interruptor, o que cada tecla liga) e apaga o resto */
+const teclas=q=>q.k?[].concat(q.k):[], INTERF={ifm:1,ife:1,fech:1};
+function focoDe(s){
+  if(s.desc) return q=>(q.src||q.r)===s.desc&&q.src!=='laje'&&!ELE.CHAO[q.src];
+  if(s.chao) return q=>q.src===s.chao;
+  const p=s;
+  if(p.t==='int'||p.t==='sens'||p.t==='foto'){const ks=teclas(p); return q=>q===p||teclas(q).some(k=>ks.includes(k));}
+  if(INTERF[p.t]) return q=>INTERF[q.t]; // interfone: monitor, módulo do muro e fechadura juntos
+  if(p.c) return q=>q.c===p.c;
+  return q=>q===p;
+}
+function eleFocus(pred){
+  elePts.forEach(({p,mats})=>{const on=!pred||pred(p); mats.forEach(m=>{m.opacity=on?m.userData.o:m.userData.o*0.12; m.depthWrite=on&&m.userData.dw;});});
+  eleBase.forEach(m=>{m.opacity=pred?0.3:1; m.depthWrite=!pred;});
+}
+const br2=(v,d)=>v.toFixed(d===undefined?2:d).replace('.',',');
+function eleSelect(s){
+  select(null); eleSel=s; eleFocus(focoDe(s));
+  let nm='', ar='', mt=[];
+  if(s.desc){const c=ELE.COMODOS[s.desc], n=elePts.filter(({p})=>focoDe(s)(p)).length;
+    nm='Descida · '+c.n; mt.push(c.madeira?'passa pela laje até uma caixa sobre o forro de madeira':'passa pela laje até a caixa central no entreforro, a '+br2(ELE.yBox(s.desc))+' m',n+' pontos saem dela');}
+  else if(s.chao){const c=ELE.CHAO[s.chao]; nm=c.n; mt.push(s.chao==='IL'?'eletroduto pelo contrapiso, da parede até a ilha':'caixa de alvenaria no chão, com tampa',ELE.P.filter(p=>p.src===s.chao).length+' pontos saem dela');}
+  else{
+    const p=s, c=p.c?circOf(p.c):null;
+    nm=p.nome||(p.t==='tom'?(p.y>1.6?'Tomada alta':p.y>0.55?'Tomada média':'Tomada baixa'):TIPO[p.t]);
+    mt.push(ELE.COMODOS[p.r].n);
+    if(p.t==='led') mt.push(br2(p.m)+' m de fita'); else if(p.f&&p.y>0) mt.push('a '+br2(p.y)+' m do piso');
+    if(p.btu) mt.push(p.btu+' BTU');
+    if(p.t==='int'){ar='teclas '+p.k.map(k=>ELE.CMDBY[k].l).join(' ');
+      p.k.forEach(k=>mt.push(ELE.CMDBY[k].l+': '+ELE.CMDBY[k].n.toLowerCase()+(ELE.CMDBY[k].paralelo?' (paralelo)':'')));}
+    else if(p.k){const cm=ELE.CMDBY[p.k]; mt.push('comando '+cm.l+': '+cm.n.toLowerCase());}
+    if(c){ar=(ar?ar+' · ':'')+'circuito '+c.n; mt.push(c.nome+' · '+c.v+' V · fio '+c.fio+' mm² · disjuntor '+c.dj+' A'+(c.dr?' com DR':''));}
+    if(p.va&&p.t!=='int'&&p.t!=='qdc') mt.push(br2(p.va,0)+(p.t==='ac'||p.t==='chu'||p.t==='tue'||p.t==='res'?' W':' VA'));
+    if(p.ip) mt.push('à prova de tempo');
+    if(p.via) mt.push(p.viaNome);
+  }
+  document.getElementById('r-nm').textContent=nm; document.getElementById('r-ar').textContent=ar;
+  document.getElementById('r-mt').textContent=mt.join(' · ');
+  hintPill.hidden=true; roomPill.hidden=false;
+}
+
 /* ---------- Tema ---------- */
 function applyTheme(){
   const c=n=>new THREE.Color(tok(n)||'#888');
@@ -1175,6 +1446,7 @@ function showDims(room){
 }
 const roomPill=document.getElementById('room'), hintPill=document.getElementById('hint');
 function select(room){
+  if(eleSel){eleSel=null; eleFocus(null);}
   if(selected){selected.mesh.material.emissive.setHex(0);}
   selected=room; showDims(room);
   if(!room){roomPill.hidden=true;return;}
@@ -1201,18 +1473,22 @@ document.querySelectorAll('.card').forEach(card=>{
 
 /* camadas (muros, móveis e adicionais) e centralizar */
 document.getElementById('b-center').addEventListener('click',recenter);
-const layer={lot:true,furn:true,pergolado:false,patio:false,gourmet:false,canil:false,sol:false}; // adicionais em estudo e sol real começam desligados
+const layer={lot:true,furn:true,pergolado:false,patio:false,gourmet:false,canil:false,sol:false,eletrica:false}; // adicionais em estudo, sol real e elétrica começam desligados
 const shown=o=>{for(;o;o=o.parent) if(!o.visible) return false; return true;};
 function syncLayers(){
   lot.visible=layer.lot; furn.visible=layer.furn;
   for(const k in EXTRAS){const m=EXTRAS[k]; m.g.visible=m.deps.every(d=>layer[d]); m.furn.visible=layer.furn;}
   backWall.visible=!layer.canil; backGate.visible=layer.canil; EXTRAS.patio.muro.visible=layer.lot;
   solarCard.hidden=!layer.sol; if(!layer.sol) setPlay(false); roseB=null; applySun();
+  ele.visible=layer.eletrica; telhas.forEach(t=>{t.visible=!layer.eletrica;});
+  document.getElementById('eleg').hidden=!layer.eletrica; if(!layer.eletrica&&eleSel) select(null);
   document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',layer[b.dataset.layer]));
   if(selected&&!shown(selected.mesh)) select(null);
 }
 const EXCL={patio:'pergolado',pergolado:'patio'}; // ocupam o mesmo vão: ligar um desliga o outro
-document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer; layer[k]=!layer[k]; if(layer[k]&&EXCL[k]) layer[EXCL[k]]=false; syncLayers();}));
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer; layer[k]=!layer[k]; if(layer[k]&&EXCL[k]) layer[EXCL[k]]=false;
+  if(k==='eletrica'&&layer[k]&&mode==='casa') setMode('aberta'); // sem o teto dá para ver as descidas, o entreforro e as paredes
+  syncLayers();}));
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{
@@ -1224,6 +1500,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const targets=[...floors,...walls.children.filter(o=>o.isMesh&&o.material!==M.glass)]; if(roof.visible) targets.push(...roof.children.filter(o=>o.isMesh));
   for(const k in EXTRAS) targets.push(...EXTRAS[k].walls.children,...EXTRAS[k].top.children);
   const hit=ray.intersectObjects(targets.filter(o=>o.isMesh&&o.material!==M.glass&&shown(o)),false)[0];
+  const eh=ele.visible&&ray.intersectObjects(eleHits,false)[0]; // pontos da elétrica: valem se não houver parede na frente
+  if(eh&&(!hit||eh.distance<=hit.distance+0.25)){const s=eh.object.userData.ele; if(s===eleSel) select(null); else eleSelect(s); return;}
   const room=hit&&hit.object.userData.room;
   if(room) select(room===selected?null:room); else if(!hit) select(null);
 });
@@ -1397,7 +1675,8 @@ function tick(now){
   controls.update(); if(layer.sol) updateRose(); renderer.render(scene,camera); labelR.render(scene,camera);
   requestAnimationFrame(tick);
 }
-resize(); applyTheme(); setMode('casa'); syncLayers(); goView('iso',true); requestAnimationFrame(tick);
+if(location.hash==='#eletrica') layer.eletrica=true; // a planta elétrica abre o 3D já com a camada
+resize(); applyTheme(); setMode(layer.eletrica?'aberta':'casa'); syncLayers(); goView('iso',true); requestAnimationFrame(tick);
 })();
 </script>
 

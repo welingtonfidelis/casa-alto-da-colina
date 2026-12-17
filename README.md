@@ -19,8 +19,13 @@ Modelo 3D interativo da casa do Lote 04 (Jacuí-MG), montado a partir da planta 
 - Sol e vento (em Camadas, grupo Lote real): sol real do lote por data e hora, com sombras, e rosa dos ventos do local que gira junto com a câmera
   - Orientação tirada de dois pontos do lote: a frente olha para 26,7° (nor-nordeste), o lado dos quartos para 296,7° (oés-noroeste)
   - Vento: reanálise ERA5 de 2016 a 2025; o mais frequente vem do leste e do nordeste, os temporais do oeste e do noroeste
+- Projeto elétrico (anteprojeto), com gesso rebaixado e a distribuição por cima da laje:
+  - Camada **Elétrica** (em Camadas, grupo Projetos; abre direto em `index.html#eletrica`): eletrodutos sobre a laje, descida no centro de cada cômodo até uma caixa no entreforro, ramais por cima do gesso até as luzes e até a ponta dos eletrodutos das paredes, tomadas, interruptores, ares com as condensadoras, rotas enterradas e caixas de passagem no jardim, padrão, quadro e a reserva da área gourmet. Ligar a camada passa para o modo Sem teto; no modo Casa ela tira a cobertura e mostra os eletrodutos apoiados na laje. Toque num ponto para ver o circuito (o resto apaga); num interruptor, o que cada tecla liga; numa descida, os pontos que saem dela
+  - `eletrica.html`: planta elétrica com legenda, letras dos comandos, corte da distribuição, quadro de cargas com fases e DRs, levantamento de material e notas para o eletricista; imprime em A3
+  - Interfone do portão social: monitor na parede da cozinha, junto à passagem para o hall (1,50 m), módulo com câmera no muro ao lado do portão social e fechadura elétrica no portão, com eletroduto seco próprio pela laje, pela face do pilar da entrada e enterrado até o muro
+  - Os dados ficam em `eletrica.js` (circuitos, pontos, rede da laje, caixas), usados pelas duas páginas; as suposições a confirmar estão no fim da planta elétrica
 - Controles responsivos: barra inferior no celular, painéis laterais em telas grandes (Visualização e Sol e vento à esquerda, Camadas à direita)
   - Os cards contraem e expandem pela seta do cabeçalho, e o navegador lembra como ficaram; no celular contraem as Camadas e o Sol e vento, a barra de baixo fica sempre aberta
 - Manete para mover a câmera (toque) ou W A S D / setas; arraste para girar, pinça ou roda para zoom
 
-Página única em HTML com [three.js](https://threejs.org) carregado por CDN. Para rodar localmente, abra `index.html` no navegador.
+Páginas em HTML com [three.js](https://threejs.org) carregado por CDN. Para rodar localmente, abra `index.html` (modelo 3D) ou `eletrica.html` (planta elétrica) no navegador.
